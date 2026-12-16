@@ -1,0 +1,68 @@
+HPCG single-rank SpMV test | Windows x86-64 | 2026-12-16T13:24:43+08:00
+Base repository: https://github.com/hpcg-benchmark/hpcg
+$ git rev-parse HEAD
+114602d458d1034faa52b71e4c15aba9b3a17698
+exit 0
+$ git diff --cached --check
+exit 0
+$ git diff --cached --stat
+unittesting/ComputeSPMV_ref/Makefile | 18 +++++++++++
+ unittesting/ComputeSPMV_ref/main.cpp | 62 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 80 insertions(+)
+exit 0
+git diff --cached matches patch, SHA-256 eae19ffb59e85414c449fb7f2ac54bab53565ae52b661d94e577517e65eaa84a
+Fresh replay directory. Extract src/ from the pinned commit and copy the saved patch here.
+$ git archive --format=tar --output=.check/replay2/src.tar HEAD -- src
+exit 0
+$ git init --quiet
+exit 0
+$ git apply --check --whitespace=error-all hpcg-spmv-test.patch
+exit 0
+$ git apply --whitespace=error-all hpcg-spmv-test.patch
+exit 0
+$ g++ --version
+g++ (Rev7, Built by MSYS2 project) 16.2.0
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+exit 0
+$ mingw32-make --version
+GNU Make 4.4.1
+Built for x86_64-w64-mingw32
+Copyright (C) 1988-2023 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+exit 0
+Environment: OMP_NUM_THREADS=4, OMP_DYNAMIC=FALSE
+$ mingw32-make --no-print-directory -C unittesting/ComputeSPMV_ref check check-omp 'CXXFLAGS=-O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG'
+g++  -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -I../../src -DHPCG_NO_MPI -DHPCG_NO_OPENMP main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv
+./test_spmv
+ComputeSPMV_ref passed all 60 rows
+g++  -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -I../../src -DHPCG_NO_MPI -fopenmp main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv_omp
+./test_spmv_omp
+ComputeSPMV_ref passed all 60 rows
+exit 0
+Environment: OMP_NUM_THREADS=1, OMP_DYNAMIC=FALSE
+$ ./test_spmv_omp.exe
+ComputeSPMV_ref passed all 60 rows
+exit 0
+Environment: OMP_NUM_THREADS=2, OMP_DYNAMIC=FALSE
+$ ./test_spmv_omp.exe
+ComputeSPMV_ref passed all 60 rows
+exit 0
+Environment: OMP_NUM_THREADS=6, OMP_DYNAMIC=FALSE
+$ ./test_spmv_omp.exe
+ComputeSPMV_ref passed all 60 rows
+exit 0
+Environment: OMP_NUM_THREADS=12, OMP_DYNAMIC=FALSE
+$ ./test_spmv_omp.exe
+ComputeSPMV_ref passed all 60 rows
+exit 0
+Negative control. A temporary copy of main.cpp increments output[16] by 1.0 after the multiply. Expect a row mismatch and exit 1. No production source or patch is edited.
+$ g++ -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP negative.cpp src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp src/ComputeSPMV_ref.cpp -o negative.exe
+exit 0
+$ ./negative.exe
+Row 16 expected 18793, got 18794
+exit 1
+PASS: patch applicability, serial and OpenMP outputs, and expected rejection of a corrupted interior value.
