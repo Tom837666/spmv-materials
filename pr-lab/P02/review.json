@@ -1,0 +1,30 @@
+{
+  "id": "P02",
+  "title": "用可分离输入独立算出 60 个期望值",
+  "why": "让每个坐标对应一组带符号的质数乘积。按 27 倍中心值减三轴邻域和的乘积计算参考值，避免照抄被测矩阵的下标。",
+  "branch": "practice/p02-separable",
+  "base": "114602d458d1034faa52b71e4c15aba9b3a17698",
+  "head": "88971990bb3e463e42054e073ee5febe476e69bf",
+  "after": "d6f90942261f8bfa9d9844242b3443ec64c8b7c3",
+  "ins": 53,
+  "dels": 0,
+  "merged": true,
+  "decision": "同一处错列在全 1 方案中漏检，在这里返回 1。期望值来自三轴求和，既不用生成矩阵的列号，也不用其系数。属于首次可用的本地测试。",
+  "results": [
+    {
+      "label": "带符号输入，全部 60 行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "相同错列反例已检出",
+      "exit": 1,
+      "expected": 1
+    }
+  ],
+  "sha256": {
+    "changes.patch": "5ef8190d5215a13f4f4ff9c62853abdda29f007a3bb8412a67823ce9ee13233a",
+    "request.txt": "36af52b597cdcf30b0983ec26eca1304e52ba15ca0cfb246748a350f089f6554",
+    "checks.log": "0b3cd934e9c3f16c84e9d236ce1de741c8d26b497e1809b29efa9e65e6410528"
+  }
+}

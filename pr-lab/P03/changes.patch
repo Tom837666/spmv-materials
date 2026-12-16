@@ -1,0 +1,25 @@
+diff --git a/unittesting/ComputeSPMV_ref/main.cpp b/unittesting/ComputeSPMV_ref/main.cpp
+index b493dfed14f05089b705159599ddacf01c720fb3..23d38eafd4650e11be4aa03a1c0345ab6b9f3b62 100644
+--- a/unittesting/ComputeSPMV_ref/main.cpp
++++ b/unittesting/ComputeSPMV_ref/main.cpp
+@@ -45,9 +45,17 @@ int main() {
+   const int status = ComputeSPMV_ref(A, x, y);
+   DeleteMatrix(A);  // Also deletes geom.
+ 
+-  if (status != 0) return 1;
+-  for (int row = 0; row < n; ++row)
+-    if (output[row] != expected[row]) return 1;
++  if (status != 0) {
++    std::cerr << "ComputeSPMV_ref returned " << status << std::endl;
++    return 1;
++  }
++  for (int row = 0; row < n; ++row) {
++    if (output[row] != expected[row]) {
++      std::cerr << "Row " << row << " expected " << expected[row]
++                << ", got " << output[row] << std::endl;
++      return 1;
++    }
++  }
+   std::cout << "ComputeSPMV_ref passed all " << n << " rows" << std::endl;
+   return 0;
+ }

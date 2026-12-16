@@ -1,0 +1,18 @@
+The following changes since commit 0189dfce6d08a39a3b7769c2d908f93d000940b7:
+
+  [LOCAL SIMULATION P03] integrate verified change (2026-12-16 13:38:40 +0800)
+
+are available in the Git repository at:
+
+  ../mirror.git practice/p04-nan
+
+for you to fetch changes up to 2b8590beac9e8ef79ade84878a3e332ecbbcd0d5:
+
+  [LOCAL SIMULATION P04] 用 NaN 预填输出，验证漏写 (2026-12-16 13:39:00 +0800)
+
+----------------------------------------------------------------
+Codex (local simulation) (1):
+      [LOCAL SIMULATION P04] 用 NaN 预填输出，验证漏写
+
+ unittesting/ComputeSPMV_ref/main.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)

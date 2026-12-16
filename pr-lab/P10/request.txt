@@ -1,0 +1,18 @@
+The following changes since commit ce5e578ca9423fa7d4dd6b73ce56d4aec2630a0a:
+
+  [LOCAL SIMULATION P09] integrate verified change (2026-12-16 13:41:02 +0800)
+
+are available in the Git repository at:
+
+  ../mirror.git practice/p10-check-all
+
+for you to fetch changes up to c66ab00fb16bd2490b050f793ef8d2c7097dbfa6:
+
+  [LOCAL SIMULATION P10] 用一条命令复测两种构建并确认失败能传回调用方 (2026-12-16 13:41:31 +0800)
+
+----------------------------------------------------------------
+Codex (local simulation) (1):
+      [LOCAL SIMULATION P10] 用一条命令复测两种构建并确认失败能传回调用方
+
+ unittesting/ComputeSPMV_ref/Makefile | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)

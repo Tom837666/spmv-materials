@@ -1,0 +1,46 @@
+LOCAL SIMULATION P05 | 改用有限整数防止漏写被忽略
+base 0189dfce6d08a39a3b7769c2d908f93d000940b7
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG -ffast-math 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run1\case.exe'
+exit 0
+
+$ 'probe\run1\case.exe'
+ComputeSPMV_ref passed all 60 rows
+exit 0
+
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-     yv[i] = sum;
++     if (i != 16) yv[i] = sum;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run2\probe.cpp' -o 'probe\run2\case.exe'
+exit 0
+
+$ 'probe\run2\case.exe'
+Row 16 expected 18793, got 18794
+exit 1
+
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-     yv[i] = sum;
++     if (i != 16) yv[i] = sum;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG -ffast-math 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run3\probe.cpp' -o 'probe\run3\case.exe'
+exit 0
+
+$ 'probe\run3\case.exe'
+Row 16 expected 18793, got 18794
+exit 1
+
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-     yv[i] = sum;
++     if (i + 1 < nrow) yv[i] = sum;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG -ffast-math 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run4\probe.cpp' -o 'probe\run4\case.exe'
+exit 0
+
+$ 'probe\run4\case.exe'
+Row 59 expected -84371, got -84370
+exit 1
+
+Local decision: merged
+head 2d4486de050f2fac7d49a3cf05f6c78f855960e5
+integration e258abbb9cd0420bd04e39c4bed728dbc8933b87

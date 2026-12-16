@@ -1,0 +1,28 @@
+LOCAL SIMULATION P06 | 增加独立串行复测入口
+base e258abbb9cd0420bd04e39c4bed728dbc8933b87
+
+$ mingw32-make -C 'unittesting\ComputeSPMV_ref' check
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
+g++   -I../../src -DHPCG_NO_MPI -DHPCG_NO_OPENMP main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv
+./test_spmv
+ComputeSPMV_ref passed all 60 rows
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
+exit 0
+
+$ mingw32-make -C 'unittesting\ComputeSPMV_ref' check 'CXXFLAGS=-O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG' 'CPPFLAGS=-DHPCG_CONTIGUOUS_ARRAYS -DHPCG_NO_LONG_LONG'
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
+g++ -DHPCG_CONTIGUOUS_ARRAYS -DHPCG_NO_LONG_LONG -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -I../../src -DHPCG_NO_MPI -DHPCG_NO_OPENMP main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv
+./test_spmv
+ComputeSPMV_ref passed all 60 rows
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
+exit 0
+
+$ mingw32-make -C 'unittesting\ComputeSPMV_ref' clean
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
+rm -f test_spmv test_spmv.exe
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
+exit 0
+
+Local decision: merged
+head b47cfebe100c4e53a66df3d0029eb44c7827a5b5
+integration 2fbdc36ecde105d8e21143b2b2025f4b11ed6870

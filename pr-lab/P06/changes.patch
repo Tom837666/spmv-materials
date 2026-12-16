@@ -1,0 +1,19 @@
+diff --git a/unittesting/ComputeSPMV_ref/Makefile b/unittesting/ComputeSPMV_ref/Makefile
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0d56a9da44c82d81ec739940a35c6d0abf3ddae
+--- /dev/null
++++ b/unittesting/ComputeSPMV_ref/Makefile
+@@ -0,0 +1,13 @@
++SRCD = ../../src
++SOURCES = main.cpp $(SRCD)/GenerateProblem_ref.cpp $(SRCD)/SetupHalo_ref.cpp \
++          $(SRCD)/ComputeSPMV_ref.cpp
++FLAGS = -I$(SRCD) -DHPCG_NO_MPI
++
++.PHONY: check clean
++
++check:
++	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(FLAGS) -DHPCG_NO_OPENMP $(SOURCES) $(LDFLAGS) $(LDLIBS) -o test_spmv
++	./test_spmv
++
++clean:
++	$(RM) test_spmv test_spmv.exe

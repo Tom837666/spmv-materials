@@ -1,0 +1,18 @@
+The following changes since commit 2f1c9fdc3c868e8cb613759fe35cee2396c2eaee:
+
+  [LOCAL SIMULATION P07] integrate verified change (2026-12-16 13:39:57 +0800)
+
+are available in the Git repository at:
+
+  ../mirror.git practice/p08-thin-grid
+
+for you to fetch changes up to 73aa63043d427017522b277cbfb06b5c04fdb73f:
+
+  [LOCAL SIMULATION P08] 加入只有一层的网格边界测试 (2026-12-16 13:40:31 +0800)
+
+----------------------------------------------------------------
+Codex (local simulation) (1):
+      [LOCAL SIMULATION P08] 加入只有一层的网格边界测试
+
+ unittesting/ComputeSPMV_ref/main.cpp | 22 ++++++++++++++++------
+ 1 file changed, 16 insertions(+), 6 deletions(-)

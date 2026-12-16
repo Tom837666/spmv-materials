@@ -1,0 +1,40 @@
+{
+  "id": "P05",
+  "title": "改用有限整数防止漏写被忽略",
+  "why": "每个期望值都是可精确表示的小整数，预填期望值加一能让任何漏写留下确定的偏差，包括最终结果恰好为零的情况。",
+  "branch": "practice/p05-finite",
+  "base": "0189dfce6d08a39a3b7769c2d908f93d000940b7",
+  "head": "2d4486de050f2fac7d49a3cf05f6c78f855960e5",
+  "after": "e258abbb9cd0420bd04e39c4bed728dbc8933b87",
+  "ins": 1,
+  "dels": 1,
+  "merged": true,
+  "decision": "不依赖 NaN 的有限哨兵通过正常构建。常规与快速浮点模式均发现内部第 16 行漏写，也能检测最后一个角点第 59 行漏写。这是最终补丁采用的方案。",
+  "results": [
+    {
+      "label": "正常输出，快速浮点",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "常规构建漏写内部行",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "label": "快速浮点漏写内部行",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "label": "漏写最后一个角点",
+      "exit": 1,
+      "expected": 1
+    }
+  ],
+  "sha256": {
+    "changes.patch": "758daf1848c619945aa0a33434e55b4a835dc8cdaba31e1d202f3f97d1932185",
+    "request.txt": "f388b312f28d711693f0f1ccfd178d5cb44a03ff8b21b7f0a7aaa392fa7ad859",
+    "checks.log": "779bae983cd1a390369a5d21e33d441b4b33edca75277a8781060a5797e20ea4"
+  }
+}

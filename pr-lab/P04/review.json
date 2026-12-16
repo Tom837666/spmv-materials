@@ -1,0 +1,35 @@
+{
+  "id": "P04",
+  "title": "用 NaN 预填输出，验证漏写",
+  "why": "检查原始候选补丁中的 NaN 哨兵能否在普通优化和快速浮点优化下稳定发现漏写。",
+  "branch": "practice/p04-nan",
+  "base": "0189dfce6d08a39a3b7769c2d908f93d000940b7",
+  "head": "2b8590beac9e8ef79ade84878a3e332ecbbcd0d5",
+  "after": "0189dfce6d08a39a3b7769c2d908f93d000940b7",
+  "ins": 2,
+  "dels": 1,
+  "merged": false,
+  "decision": "标准优化能发现漏写，开启 -ffast-math 后却返回 0。编译器可假设不存在 NaN，不能依赖这种比较。保留复现证据，候选分支不合入。",
+  "results": [
+    {
+      "label": "NaN 哨兵的正常路径",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "普通构建跳过第 16 行",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "label": "快速浮点构建跳过第 16 行",
+      "exit": 0,
+      "expected": null
+    }
+  ],
+  "sha256": {
+    "changes.patch": "46ac8e42fa9798589b0b1695970e0f703a7c148bc29f4327af89d14814dfb2e0",
+    "request.txt": "d6e5756003547db6da37ec0d8f8d5837a83f27a26c0efe247f3660a4facb0ebf",
+    "checks.log": "ae49e6b3db3a810f316ed4304c1d846d718c4ef2894f77870ae13ba1d62dbae3"
+  }
+}

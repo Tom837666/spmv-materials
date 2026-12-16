@@ -1,68 +1,148 @@
-HPCG single-rank SpMV test | Windows x86-64 | 2026-12-16T13:24:43+08:00
-Base repository: https://github.com/hpcg-benchmark/hpcg
-$ git rev-parse HEAD
-114602d458d1034faa52b71e4c15aba9b3a17698
-exit 0
-$ git diff --cached --check
-exit 0
-$ git diff --cached --stat
-unittesting/ComputeSPMV_ref/Makefile | 18 +++++++++++
- unittesting/ComputeSPMV_ref/main.cpp | 62 ++++++++++++++++++++++++++++++++++++
- 2 files changed, 80 insertions(+)
-exit 0
-git diff --cached matches patch, SHA-256 eae19ffb59e85414c449fb7f2ac54bab53565ae52b661d94e577517e65eaa84a
-Fresh replay directory. Extract src/ from the pinned commit and copy the saved patch here.
-$ git archive --format=tar --output=.check/replay2/src.tar HEAD -- src
-exit 0
-$ git init --quiet
-exit 0
-$ git apply --check --whitespace=error-all hpcg-spmv-test.patch
-exit 0
-$ git apply --whitespace=error-all hpcg-spmv-test.patch
-exit 0
-$ g++ --version
-g++ (Rev7, Built by MSYS2 project) 16.2.0
-Copyright (C) 2026 Free Software Foundation, Inc.
-This is free software; see the source for copying conditions.  There is NO
-warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-exit 0
-$ mingw32-make --version
-GNU Make 4.4.1
-Built for x86_64-w64-mingw32
-Copyright (C) 1988-2023 Free Software Foundation, Inc.
-License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
-This is free software: you are free to change and redistribute it.
-There is NO WARRANTY, to the extent permitted by law.
-exit 0
-Environment: OMP_NUM_THREADS=4, OMP_DYNAMIC=FALSE
-$ mingw32-make --no-print-directory -C unittesting/ComputeSPMV_ref check check-omp 'CXXFLAGS=-O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG'
+HPCG 114602d458d1034faa52b71e4c15aba9b3a17698 | single-rank reference test
+Patch SHA-256: 1af463cf978480e33a2d955b34c7d24120534d701bd07775f37a48463d112ed1
+git apply --check --whitespace=error-all: passed
+git apply --index: passed
+git diff --cached --check: passed
+P10  Absolute-path recheck, compiled from verified Git tree da19aa50423f421a2eeb011ba7761ad3dc54228d
+Compiler: g++ (Rev7, Built by MSYS2 project) 16.2.0
+Make: GNU Make 4.4.1
+All test executables use absolute paths. The workspace prefix is displayed as project.
+$ OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE 'mingw32-make' -C 'unittesting\ComputeSPMV_ref' -j2 check-all 'CXXFLAGS=-O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG'
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
 g++  -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -I../../src -DHPCG_NO_MPI -DHPCG_NO_OPENMP main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv
-./test_spmv
-ComputeSPMV_ref passed all 60 rows
 g++  -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -I../../src -DHPCG_NO_MPI -fopenmp main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv_omp
+./test_spmv
 ./test_spmv_omp
-ComputeSPMV_ref passed all 60 rows
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
 exit 0
-Environment: OMP_NUM_THREADS=1, OMP_DYNAMIC=FALSE
-$ ./test_spmv_omp.exe
-ComputeSPMV_ref passed all 60 rows
+
+binary SHA-256 969580f0429cf6fca4446696564c9d21b470e34c1faeef7675902348f9a41f05
+$ OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE 'project\unittesting\ComputeSPMV_ref\test_spmv.exe'
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
 exit 0
-Environment: OMP_NUM_THREADS=2, OMP_DYNAMIC=FALSE
-$ ./test_spmv_omp.exe
-ComputeSPMV_ref passed all 60 rows
+
+binary SHA-256 4b5212896dade5e09a75c1984b30d58da3416d18b000f58804c4af5e8bb72734
+$ OMP_NUM_THREADS=1 OMP_DYNAMIC=FALSE 'project\unittesting\ComputeSPMV_ref\test_spmv_omp.exe'
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
 exit 0
-Environment: OMP_NUM_THREADS=6, OMP_DYNAMIC=FALSE
-$ ./test_spmv_omp.exe
-ComputeSPMV_ref passed all 60 rows
+
+$ OMP_NUM_THREADS=2 OMP_DYNAMIC=FALSE 'project\unittesting\ComputeSPMV_ref\test_spmv_omp.exe'
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
 exit 0
-Environment: OMP_NUM_THREADS=12, OMP_DYNAMIC=FALSE
-$ ./test_spmv_omp.exe
-ComputeSPMV_ref passed all 60 rows
+
+$ OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE 'project\unittesting\ComputeSPMV_ref\test_spmv_omp.exe'
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
 exit 0
-Negative control. A temporary copy of main.cpp increments output[16] by 1.0 after the multiply. Expect a row mismatch and exit 1. No production source or patch is edited.
-$ g++ -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP negative.cpp src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp src/ComputeSPMV_ref.cpp -o negative.exe
+
+$ OMP_NUM_THREADS=6 OMP_DYNAMIC=FALSE 'project\unittesting\ComputeSPMV_ref\test_spmv_omp.exe'
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
 exit 0
-$ ./negative.exe
-Row 16 expected 18793, got 18794
+
+$ OMP_NUM_THREADS=12 OMP_DYNAMIC=FALSE 'project\unittesting\ComputeSPMV_ref\test_spmv_omp.exe'
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+exit 0
+
+$ OMP_NUM_THREADS=6 OMP_DYNAMIC=FALSE 'mingw32-make' -C 'unittesting\ComputeSPMV_ref' -j2 check-all 'CXXFLAGS=-std=c++03 -O2 -DNDEBUG'
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
+g++  -std=c++03 -O2 -DNDEBUG -I../../src -DHPCG_NO_MPI -DHPCG_NO_OPENMP main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv
+g++  -std=c++03 -O2 -DNDEBUG -I../../src -DHPCG_NO_MPI -fopenmp main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv_omp
+./test_spmv
+./test_spmv_omp
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
+exit 0
+
+$ OMP_NUM_THREADS=6 OMP_DYNAMIC=FALSE 'mingw32-make' -C 'unittesting\ComputeSPMV_ref' -j2 check-all 'CXXFLAGS=-O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG' 'CPPFLAGS=-DHPCG_NO_LONG_LONG -DHPCG_CONTIGUOUS_ARRAYS'
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
+g++ -DHPCG_NO_LONG_LONG -DHPCG_CONTIGUOUS_ARRAYS -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -I../../src -DHPCG_NO_MPI -DHPCG_NO_OPENMP main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv
+g++ -DHPCG_NO_LONG_LONG -DHPCG_CONTIGUOUS_ARRAYS -O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG -I../../src -DHPCG_NO_MPI -fopenmp main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv_omp
+./test_spmv
+./test_spmv_omp
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
+exit 0
+
+$ OMP_NUM_THREADS=6 OMP_DYNAMIC=FALSE 'mingw32-make' -C 'unittesting\ComputeSPMV_ref' -j2 check-all 'CXXFLAGS=-O3 -DNDEBUG -ffast-math -std=c++17'
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
+g++  -O3 -DNDEBUG -ffast-math -std=c++17 -I../../src -DHPCG_NO_MPI -DHPCG_NO_OPENMP main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv
+g++  -O3 -DNDEBUG -ffast-math -std=c++17 -I../../src -DHPCG_NO_MPI -fopenmp main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv_omp
+./test_spmv
+./test_spmv_omp
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
+exit 0
+
+$ OMP_NUM_THREADS=6 OMP_DYNAMIC=FALSE 'mingw32-make' -C 'unittesting\ComputeSPMV_ref' -j2 check-all 'CXXFLAGS=-O0 -g -std=c++17 -Wall -Wextra -Werror'
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
+g++  -O0 -g -std=c++17 -Wall -Wextra -Werror -I../../src -DHPCG_NO_MPI -DHPCG_NO_OPENMP main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv
+g++  -O0 -g -std=c++17 -Wall -Wextra -Werror -I../../src -DHPCG_NO_MPI -fopenmp main.cpp ../../src/GenerateProblem_ref.cpp ../../src/SetupHalo_ref.cpp ../../src/ComputeSPMV_ref.cpp   -o test_spmv_omp
+./test_spmv
+./test_spmv_omp
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
+exit 0
+
+$ OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE 'mingw32-make' -C 'unittesting\ComputeSPMV_ref' clean
+mingw32-make: Entering directory 'project/unittesting/ComputeSPMV_ref'
+rm -f test_spmv test_spmv_omp test_spmv.exe test_spmv_omp.exe
+mingw32-make: Leaving directory 'project/unittesting/ComputeSPMV_ref'
+exit 0
+
+PASS. Both binaries removed by the Makefile clean target.
+
+Negative controls use separate temporary copies. Each failure below is intentional.
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-     yv[i] = sum;
++     if (i != 16) yv[i] = sum;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG -ffast-math 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run1\probe.cpp' -o 'probe\run1\case.exe'
+exit 0
+
+$ 'probe\run1\case.exe'
+3x4x5 row 16 (1,1,1): expected 18793, got 18794
 exit 1
-PASS: patch applicability, serial and OpenMP outputs, and expected rejection of a corrupted interior value.
+
+[temporary negative control] unittesting\ComputeSPMV_ref\main.cpp
+-   SetupHalo_ref(A);
++   SetupHalo_ref(A);
+  A.mtxIndL[16][0] = A.mtxIndL[16][1];  // probe only
+
+$ g++ -Isrc -DHPCG_NO_MPI -fopenmp -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'probe\run2\probe.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run2\case.exe'
+exit 0
+
+$ OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE 'probe\run2\case.exe'
+3x4x5 row 16 (1,1,1): expected 18793, got 18128
+exit 1
+
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-   return 0;
++   return 7;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run3\probe.cpp' -o 'probe\run3\case.exe'
+exit 0
+
+$ 'probe\run3\case.exe'
+3x4x5: ComputeSPMV_ref returned 7
+exit 1

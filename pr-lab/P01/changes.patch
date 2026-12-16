@@ -1,0 +1,33 @@
+diff --git a/unittesting/ComputeSPMV_ref/main.cpp b/unittesting/ComputeSPMV_ref/main.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8f16fe51d8ad6c22868b2356559dcb8e543d0e7
+--- /dev/null
++++ b/unittesting/ComputeSPMV_ref/main.cpp
+@@ -0,0 +1,27 @@
++#include <iostream>
++#include "ComputeSPMV_ref.hpp"
++#include "GenerateProblem_ref.hpp"
++#include "SetupHalo_ref.hpp"
++
++int main() {
++  const int nx = 3, ny = 4, nz = 5, n = nx*ny*nz;
++  Geometry *geom = new Geometry();
++  geom->size = geom->npx = geom->npy = geom->npz = 1;
++  geom->nx = geom->gnx = nx;
++  geom->ny = geom->gny = ny;
++  geom->nz = geom->gnz = nz;
++  SparseMatrix A;
++  InitializeSparseMatrix(A, geom);
++  double output[n] = {};
++  Vector x, rhs, y = {n, output, 0};
++  GenerateProblem_ref(A, &rhs, 0, &x);
++  SetupHalo_ref(A);
++  const int status = ComputeSPMV_ref(A, x, y);
++  int errors = 0;
++  for (int i = 0; i < n; ++i) errors += output[i] != rhs.values[i];
++  DeleteMatrix(A);
++  DeleteVector(x);
++  DeleteVector(rhs);
++  std::cout << errors << " mismatches on the all-ones input" << std::endl;
++  return errors || status ? 1 : 0;
++}

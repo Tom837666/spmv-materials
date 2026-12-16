@@ -1,28 +1,22 @@
-# Add a single-rank 27-point stencil test for ComputeSPMV_ref
+# Add a single-rank stencil regression test for ComputeSPMV_ref
 
-## Motivation
+A constant input can hide incorrect column indices in a sparse matrix-vector product. This adds a small, deterministic test under `unittesting/ComputeSPMV_ref`. It exercises `GenerateProblem_ref`, `SetupHalo_ref` and `ComputeSPMV_ref` without MPI or changes to the benchmark build.
 
-An all-ones input can hide a wrong column index in a sparse matrix-vector product. This test assigns a distinct signed value to every input element on a 3 × 4 × 5 grid. It checks all 60 outputs, including corner, edge, face and interior rows.
+The input assigns a distinct signed integer to each grid point using a product of three one-dimensional factors. This lets the test compute the expected result independently of the generated sparse rows. It subtracts the product of the three clipped neighborhood sums from 27 times the center value. All intermediates are exact in double precision.
 
-## How the check works
+The 3×4×5 grid covers corner, edge, face and interior rows. The 1×2×3 grid exercises clipping at both ends of one axis. Prefilling each output with its expected value plus one catches missing writes even with fast-math enabled. Failures report the grid, row, coordinates and values.
 
-The test calls `GenerateProblem_ref` and `SetupHalo_ref` to build the single-rank problem and then runs `ComputeSPMV_ref`. It derives the expected result directly from the stencil. For a separable input, the sum over the clipped 3 × 3 × 3 neighborhood is a product of three one-dimensional sums. Subtracting that product from 27 times the input gives the expected result without reading the generated sparse rows.
+## How to run
 
-The chosen integer inputs keep all operations exact in double precision. A NaN sentinel catches missing output writes. A mismatch prints the row and both values, then returns a nonzero exit code even with `NDEBUG` enabled.
+From the repository root with GNU Make and a GCC-compatible compiler, run either the serial test or both targets.
 
-This adds a standalone test and Makefile under `unittesting/ComputeSPMV_ref`. The benchmark sources and build targets are unchanged. MPI communication is outside the scope of this test.
-
-## Reproduction
-
-From the repository root with GNU Make and a GCC-compatible compiler, run
-
-```sh
+~~~sh
 make -C unittesting/ComputeSPMV_ref check
-OMP_DYNAMIC=FALSE OMP_NUM_THREADS=4 make -C unittesting/ComputeSPMV_ref check-omp
-```
+OMP_DYNAMIC=FALSE OMP_NUM_THREADS=4 make -C unittesting/ComputeSPMV_ref check-all
+~~~
 
-Both targets should print `ComputeSPMV_ref passed all 60 rows`.
+## Validation
 
-## Local validation
+Tested on Windows x86-64 with GCC 16.2 and GNU Make 4.4.1 against `114602d`. Both grids passed in serial and with OpenMP configured for 1, 2, 4, 6 and 12 threads. Additional builds included C++03, fast-math, and contiguous arrays with 32-bit global indices. In separate temporary builds, changing a column index, skipping an output write or returning a nonzero status each caused the test to fail.
 
-Tested against `114602d458d1034faa52b71e4c15aba9b3a17698` on Windows x86-64 with GCC 16.2.0 and GNU Make 4.4.1, using `-O2 -std=c++17 -Wall -Wextra -Werror -DNDEBUG`. Serial and OpenMP runs passed with the latter configured for 1, 2, 4, 6 and 12 threads. A separate negative control that incremented output row 16 by one produced the expected diagnostic and exit code 1.
+The test and its checks were developed with OpenAI Codex.

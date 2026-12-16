@@ -1,0 +1,25 @@
+LOCAL SIMULATION P01 | 用全 1 输入核对右端向量
+base 114602d458d1034faa52b71e4c15aba9b3a17698
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run1\case.exe'
+exit 0
+
+$ 'probe\run1\case.exe'
+0 mismatches on the all-ones input
+exit 0
+
+[temporary negative control] unittesting\ComputeSPMV_ref\main.cpp
+-   SetupHalo_ref(A);
++   SetupHalo_ref(A);
+  A.mtxIndL[16][0] = A.mtxIndL[16][1];  // probe only
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'probe\run2\probe.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run2\case.exe'
+exit 0
+
+$ 'probe\run2\case.exe'
+0 mismatches on the all-ones input
+exit 0
+
+Local decision: closed without merge
+head 00764c1adb3ff9c8c6277fce0dd0c355294d097a
+integration 114602d458d1034faa52b71e4c15aba9b3a17698

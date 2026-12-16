@@ -1,0 +1,35 @@
+{
+  "id": "P08",
+  "title": "加入只有一层的网格边界测试",
+  "why": "3×4×5 覆盖角、棱、面与内部。另测 1×2×3，使同一轴的两侧边界同时生效，检验退化维度。",
+  "branch": "practice/p08-thin-grid",
+  "base": "2f1c9fdc3c868e8cb613759fe35cee2396c2eaee",
+  "head": "73aa63043d427017522b277cbfb06b5c04fdb73f",
+  "after": "ecdbf2af2a8f06caa89dfa5ce3a5f13cf058f61a",
+  "ins": 16,
+  "dels": 6,
+  "merged": true,
+  "decision": "第二个网格在 x 方向仅有一个平面。两种构建均跑完 60 行再跑 6 行，单独破坏第二个网格首行也能失败。复用同一验证函数，不重复实现参考公式。",
+  "results": [
+    {
+      "label": "60 行和单层 6 行串行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "单层边界与 6 线程",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "仅单层网格漏写首行",
+      "exit": 1,
+      "expected": 1
+    }
+  ],
+  "sha256": {
+    "changes.patch": "5650a29ffb713a069e290fb745dd24f7bfeb8d8512fefe5e9c64ccf4b05d912b",
+    "request.txt": "c5e74eb5103e5a4363a5aa8f94a8f8a7527286217b52c997569eecf1d6235cf9",
+    "checks.log": "c00e9de467c6274aee19390a56d1d0df36f5c04f64dc2313aa5d4c507c8f1b4c"
+  }
+}

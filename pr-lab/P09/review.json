@@ -1,0 +1,40 @@
+{
+  "id": "P09",
+  "title": "给错误附上网格尺寸和三维坐标",
+  "why": "两组网格可以有相同的行号。失败信息需要指明网格及具体坐标，方便直接复现边界问题。",
+  "branch": "practice/p09-coordinates",
+  "base": "ecdbf2af2a8f06caa89dfa5ce3a5f13cf058f61a",
+  "head": "564ae37066fa962542ec15f33e44f5030fce9c34",
+  "after": "ce5e578ca9423fa7d4dd6b73ce56d4aec2630a0a",
+  "ins": 7,
+  "dels": 3,
+  "merged": true,
+  "decision": "错列被定位为 3×4×5 的 (1,1,1)，末行漏写被定位为 1×2×3 的 (0,1,2)。内核非零状态另行报告，不会被误解成数值偏差。",
+  "results": [
+    {
+      "label": "串行，两种尺寸均打印",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "第一组错误列定位 (1,1,1)",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "label": "第二组漏写定位 (0,1,2)",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "label": "内核非零状态报告形状",
+      "exit": 1,
+      "expected": 1
+    }
+  ],
+  "sha256": {
+    "changes.patch": "42cf652d07d7c0b1c81215101693ea40baa32fa67ccd1c3808cd9b39a49c64d9",
+    "request.txt": "6eee50895093bc5edd58523cc9e117ec2271e2824b334309d93dd0853fa79c64",
+    "checks.log": "2909e8dc5ed59da82298dc393c1a038da8940f14502b398fabc9ccd2ec8cf6ab"
+  }
+}

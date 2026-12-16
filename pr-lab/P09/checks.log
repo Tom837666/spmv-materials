@@ -1,0 +1,49 @@
+LOCAL SIMULATION P09 | 给错误附上网格尺寸和三维坐标
+base ecdbf2af2a8f06caa89dfa5ce3a5f13cf058f61a
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run1\case.exe'
+exit 0
+
+$ 'probe\run1\case.exe'
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+ComputeSPMV_ref passed 1x2x3 (6 rows)
+exit 0
+
+[temporary negative control] unittesting\ComputeSPMV_ref\main.cpp
+-   SetupHalo_ref(A);
++   SetupHalo_ref(A);
+  A.mtxIndL[16][0] = A.mtxIndL[16][1];  // probe only
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'probe\run2\probe.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run2\case.exe'
+exit 0
+
+$ 'probe\run2\case.exe'
+3x4x5 row 16 (1,1,1): expected 18793, got 18128
+exit 1
+
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-     yv[i] = sum;
++     if (nrow != 6 || i != 5) yv[i] = sum;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run3\probe.cpp' -o 'probe\run3\case.exe'
+exit 0
+
+$ 'probe\run3\case.exe'
+ComputeSPMV_ref passed 3x4x5 (60 rows)
+1x2x3 row 5 (0,1,2): expected 12257, got 12258
+exit 1
+
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-   return 0;
++   return 7;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run4\probe.cpp' -o 'probe\run4\case.exe'
+exit 0
+
+$ 'probe\run4\case.exe'
+3x4x5: ComputeSPMV_ref returned 7
+exit 1
+
+Local decision: merged
+head 564ae37066fa962542ec15f33e44f5030fce9c34
+integration ce5e578ca9423fa7d4dd6b73ce56d4aec2630a0a

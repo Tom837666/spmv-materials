@@ -1,0 +1,57 @@
+{
+  "id": "P07",
+  "title": "加入独立的 OpenMP 复测目标",
+  "why": "同一套输入要能验证多线程执行，允许在不改上游主工程的情况下选择并行编译参数。",
+  "branch": "practice/p07-openmp",
+  "base": "2fbdc36ecde105d8e21143b2b2025f4b11ed6870",
+  "head": "22ed1a5bed70e9f06bfd17c327141bacdc3dfdda",
+  "after": "2f1c9fdc3c868e8cb613759fe35cee2396c2eaee",
+  "ins": 7,
+  "dels": 2,
+  "merged": true,
+  "decision": "串行与 OpenMP 输出名不同，可并行编译。关闭动态调整并请求 1、2、4、6、12 个线程，均通过 60 行验证。此处验证正确性，不作性能比较。",
+  "results": [
+    {
+      "label": "并行构建串行与 OpenMP 两个独立程序",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "1 线程配置",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "2 线程配置",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "4 线程配置",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "6 线程配置",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "12 线程配置",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "清理两个目标",
+      "exit": 0,
+      "expected": 0
+    }
+  ],
+  "sha256": {
+    "changes.patch": "d7032125a697dd7ab07eafb9cf18afed2519395d7932849d74907cf23c7f8f42",
+    "request.txt": "a658d12bd93961e2481f7ef497afe7c0bd1e5d288a6297f482a2d5cfa87ce352",
+    "checks.log": "3cfb08e0cdde9560bfe6531596fe8eba700e609a86d6d08ba58ea13702c49f80",
+    "recheck.log": "466cf2c45b8605a8af7960d2142cd7823bd15dda71c670aa0d9a79beee1cee19"
+  },
+  "recheck": "第一次以相对路径逐档调用 exe，Windows 有机会优先选中工具目录的旧文件。这五行初测作废。已从对应 Git 树重新编译，以绝对路径核对程序哈希与每次输出，结论只采用 recheck.log。"
+}

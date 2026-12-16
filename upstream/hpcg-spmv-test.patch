@@ -1,16 +1,17 @@
 diff --git a/unittesting/ComputeSPMV_ref/Makefile b/unittesting/ComputeSPMV_ref/Makefile
 new file mode 100644
-index 0000000..8a6de6b
+index 0000000000000000000000000000000000000000..fb636ca936aa456d9c84eeecc4d2e07c928bf964
 --- /dev/null
 +++ b/unittesting/ComputeSPMV_ref/Makefile
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,21 @@
++# Run "make check" for a serial build, or "make check-all" for both builds.
 +SRCD = ../../src
 +SOURCES = main.cpp $(SRCD)/GenerateProblem_ref.cpp $(SRCD)/SetupHalo_ref.cpp \
 +          $(SRCD)/ComputeSPMV_ref.cpp
 +FLAGS = -I$(SRCD) -DHPCG_NO_MPI
 +OMPFLAGS ?= -fopenmp
 +
-+.PHONY: check check-omp clean
++.PHONY: check check-omp check-all clean
 +
 +check:
 +	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(FLAGS) -DHPCG_NO_OPENMP $(SOURCES) $(LDFLAGS) $(LDLIBS) -o test_spmv
@@ -20,16 +21,17 @@ index 0000000..8a6de6b
 +	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(FLAGS) $(OMPFLAGS) $(SOURCES) $(LDFLAGS) $(LDLIBS) -o test_spmv_omp
 +	./test_spmv_omp
 +
++check-all: check check-omp
++
 +clean:
 +	$(RM) test_spmv test_spmv_omp test_spmv.exe test_spmv_omp.exe
 diff --git a/unittesting/ComputeSPMV_ref/main.cpp b/unittesting/ComputeSPMV_ref/main.cpp
 new file mode 100644
-index 0000000..dd95f53
+index 0000000000000000000000000000000000000000..ee813ed43b69674028a473cc7e05a65c067a6a53
 --- /dev/null
 +++ b/unittesting/ComputeSPMV_ref/main.cpp
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,75 @@
 +#include <iostream>
-+#include <limits>
 +
 +#include "ComputeSPMV_ref.hpp"
 +#include "GenerateProblem_ref.hpp"
@@ -40,12 +42,9 @@ index 0000000..dd95f53
 +  return v[i] + (i > 0 ? v[i-1] : 0.0) + (i+1 < n ? v[i+1] : 0.0);
 +}
 +
-+int main() {
-+  const int nx = 3, ny = 4, nz = 5, n = nx*ny*nz;
-+  // Distinct prime factors give each column a unique, signed input value.
-+  const double a[nx] = {2, -3, 5};
-+  const double b[ny] = {-7, 11, 13, -17};
-+  const double c[nz] = {19, -23, 29, 31, 37};
++template<int nx, int ny, int nz>
++static int checkGrid(const double (&a)[nx], const double (&b)[ny], const double (&c)[nz]) {
++  const int n = nx*ny*nz;
 +  double input[n], output[n], expected[n];
 +  Vector x = {n, input, 0}, y = {n, output, 0};
 +
@@ -57,9 +56,9 @@ index 0000000..dd95f53
 +      for (int i = 0; i < nx; ++i) {
 +        const int row = (k*ny + j)*nx + i;
 +        input[row] = a[i]*b[j]*c[k];
-+        output[row] = std::numeric_limits<double>::quiet_NaN();
 +        expected[row] = 27.0*input[row] -
 +            axisSum(a, i, nx)*axisSum(b, j, ny)*axisSum(c, k, nz);
++        output[row] = expected[row] + 1.0;  // Detect missing writes without relying on NaNs.
 +      }
 +    }
 +  }
@@ -77,16 +76,33 @@ index 0000000..dd95f53
 +  DeleteMatrix(A);  // Also deletes geom.
 +
 +  if (status != 0) {
-+    std::cerr << "ComputeSPMV_ref returned " << status << std::endl;
++    std::cerr << nx << "x" << ny << "x" << nz
++              << ": ComputeSPMV_ref returned " << status << std::endl;
 +    return 1;
 +  }
 +  for (int row = 0; row < n; ++row) {
 +    if (output[row] != expected[row]) {
-+      std::cerr << "Row " << row << " expected " << expected[row]
++      std::cerr << nx << "x" << ny << "x" << nz << " row " << row
++                << " (" << row%nx << "," << (row/nx)%ny << "," << row/(nx*ny) << ")"
++                << ": expected " << expected[row]
 +                << ", got " << output[row] << std::endl;
 +      return 1;
 +    }
 +  }
-+  std::cout << "ComputeSPMV_ref passed all " << n << " rows" << std::endl;
++  std::cout << "ComputeSPMV_ref passed " << nx << "x" << ny << "x" << nz
++            << " (" << n << " rows)" << std::endl;
 +  return 0;
++}
++
++int main() {
++  // Distinct prime factors give each column a unique signed input value.
++  const double a[] = {2, -3, 5};
++  const double b[] = {-7, 11, 13, -17};
++  const double c[] = {19, -23, 29, 31, 37};
++  if (checkGrid(a, b, c)) return 1;
++
++  // A single plane clips both sides of the first axis.
++  const double plane[] = {7};
++  const double pair[] = {-11, 13};
++  return checkGrid(plane, pair, a);
 +}

@@ -1,0 +1,18 @@
+The following changes since commit 0189dfce6d08a39a3b7769c2d908f93d000940b7:
+
+  [LOCAL SIMULATION P03] integrate verified change (2026-12-16 13:38:40 +0800)
+
+are available in the Git repository at:
+
+  ../mirror.git practice/p05-finite
+
+for you to fetch changes up to 2d4486de050f2fac7d49a3cf05f6c78f855960e5:
+
+  [LOCAL SIMULATION P05] 改用有限整数防止漏写被忽略 (2026-12-16 13:39:06 +0800)
+
+----------------------------------------------------------------
+Codex (local simulation) (1):
+      [LOCAL SIMULATION P05] 改用有限整数防止漏写被忽略
+
+ unittesting/ComputeSPMV_ref/main.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

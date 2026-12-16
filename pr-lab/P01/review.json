@@ -1,0 +1,30 @@
+{
+  "id": "P01",
+  "title": "用全 1 输入核对右端向量",
+  "why": "先试最小的单进程回归测试，检查 3×4×5 网格 60 行的乘积是否等于生成的右端项。",
+  "branch": "practice/p01-ones",
+  "base": "114602d458d1034faa52b71e4c15aba9b3a17698",
+  "head": "00764c1adb3ff9c8c6277fce0dd0c355294d097a",
+  "after": "114602d458d1034faa52b71e4c15aba9b3a17698",
+  "ins": 27,
+  "dels": 0,
+  "merged": false,
+  "decision": "拒绝这个方案。将第 16 行的第一个局部列号改成第二个，结果仍报告 0 个偏差。所有 x 值都相同，换列并不改变乘积。后续改用互不相同的带符号输入。",
+  "results": [
+    {
+      "label": "原始 60 行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "第 16 行取错列的反例",
+      "exit": 0,
+      "expected": null
+    }
+  ],
+  "sha256": {
+    "changes.patch": "9806a1149ed7eff3f1195273f038217b68fc821e6443cec9ee50d9f24a60cbff",
+    "request.txt": "69c9cc67ff8d3df13372c825a71bfdb7b4c386fb6d298efe51b4f5b594a5831e",
+    "checks.log": "4d362f94d3051abdfaa2903241d195feda4b30b977184944111fb1a47a7a482e"
+  }
+}

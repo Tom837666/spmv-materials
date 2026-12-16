@@ -1,0 +1,36 @@
+LOCAL SIMULATION P03 | 让失败信息区分内核返回码和数值错误
+base d6f90942261f8bfa9d9844242b3443ec64c8b7c3
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run1\case.exe'
+exit 0
+
+$ 'probe\run1\case.exe'
+ComputeSPMV_ref passed all 60 rows
+exit 0
+
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-   return 0;
++   return 7;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run2\probe.cpp' -o 'probe\run2\case.exe'
+exit 0
+
+$ 'probe\run2\case.exe'
+ComputeSPMV_ref returned 7
+exit 1
+
+[temporary negative control] unittesting\ComputeSPMV_ref\main.cpp
+-   SetupHalo_ref(A);
++   SetupHalo_ref(A);
+  A.mtxIndL[16][0] = A.mtxIndL[16][1];  // probe only
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG -DNDEBUG 'probe\run3\probe.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run3\case.exe'
+exit 0
+
+$ 'probe\run3\case.exe'
+Row 16 expected 18793, got 18128
+exit 1
+
+Local decision: merged
+head 681ec59108701a4ae832d413761e4e2dad9bb4fb
+integration 0189dfce6d08a39a3b7769c2d908f93d000940b7

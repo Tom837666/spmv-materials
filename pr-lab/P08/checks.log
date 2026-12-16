@@ -1,0 +1,34 @@
+LOCAL SIMULATION P08 | 加入只有一层的网格边界测试
+base 2f1c9fdc3c868e8cb613759fe35cee2396c2eaee
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run1\case.exe'
+exit 0
+
+$ 'probe\run1\case.exe'
+ComputeSPMV_ref passed all 60 rows
+ComputeSPMV_ref passed all 6 rows
+exit 0
+
+$ g++ -Isrc -DHPCG_NO_MPI -fopenmp -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG -DHPCG_CONTIGUOUS_ARRAYS 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'src\ComputeSPMV_ref.cpp' -o 'probe\run2\case.exe'
+exit 0
+
+$ OMP_NUM_THREADS=6 OMP_DYNAMIC=FALSE 'probe\run2\case.exe'
+ComputeSPMV_ref passed all 60 rows
+ComputeSPMV_ref passed all 6 rows
+exit 0
+
+[temporary negative control] src\ComputeSPMV_ref.cpp
+-     yv[i] = sum;
++     if (nrow != 6 || i != 0) yv[i] = sum;
+
+$ g++ -Isrc -DHPCG_NO_MPI -DHPCG_NO_OPENMP -std=c++17 -O2 -Wall -Wextra -Werror -DNDEBUG 'unittesting\ComputeSPMV_ref\main.cpp' src/GenerateProblem_ref.cpp src/SetupHalo_ref.cpp 'probe\run3\probe.cpp' -o 'probe\run3\case.exe'
+exit 0
+
+$ 'probe\run3\case.exe'
+ComputeSPMV_ref passed all 60 rows
+Row 0 expected -4144, got -4143
+exit 1
+
+Local decision: merged
+head 73aa63043d427017522b277cbfb06b5c04fdb73f
+integration ecdbf2af2a8f06caa89dfa5ce3a5f13cf058f61a

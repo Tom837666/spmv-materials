@@ -1,0 +1,29 @@
+diff --git a/unittesting/ComputeSPMV_ref/main.cpp b/unittesting/ComputeSPMV_ref/main.cpp
+index 1e5bc8a9aae1928dcec9f9d598c8c59478a65958..ee813ed43b69674028a473cc7e05a65c067a6a53 100644
+--- a/unittesting/ComputeSPMV_ref/main.cpp
++++ b/unittesting/ComputeSPMV_ref/main.cpp
+@@ -43,17 +43,21 @@ static int checkGrid(const double (&a)[nx], const double (&b)[ny], const double
+   DeleteMatrix(A);  // Also deletes geom.
+ 
+   if (status != 0) {
+-    std::cerr << "ComputeSPMV_ref returned " << status << std::endl;
++    std::cerr << nx << "x" << ny << "x" << nz
++              << ": ComputeSPMV_ref returned " << status << std::endl;
+     return 1;
+   }
+   for (int row = 0; row < n; ++row) {
+     if (output[row] != expected[row]) {
+-      std::cerr << "Row " << row << " expected " << expected[row]
++      std::cerr << nx << "x" << ny << "x" << nz << " row " << row
++                << " (" << row%nx << "," << (row/nx)%ny << "," << row/(nx*ny) << ")"
++                << ": expected " << expected[row]
+                 << ", got " << output[row] << std::endl;
+       return 1;
+     }
+   }
+-  std::cout << "ComputeSPMV_ref passed all " << n << " rows" << std::endl;
++  std::cout << "ComputeSPMV_ref passed " << nx << "x" << ny << "x" << nz
++            << " (" << n << " rows)" << std::endl;
+   return 0;
+ }
+ 

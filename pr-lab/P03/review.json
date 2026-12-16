@@ -1,0 +1,35 @@
+{
+  "id": "P03",
+  "title": "让失败信息区分内核返回码和数值错误",
+  "why": "仅有退出码无法定位问题。需要让复测人从输出直接判断函数失败还是某个分量不一致。",
+  "branch": "practice/p03-diagnostic",
+  "base": "d6f90942261f8bfa9d9844242b3443ec64c8b7c3",
+  "head": "681ec59108701a4ae832d413761e4e2dad9bb4fb",
+  "after": "0189dfce6d08a39a3b7769c2d908f93d000940b7",
+  "ins": 11,
+  "dels": 3,
+  "merged": true,
+  "decision": "两个反例都以 1 退出。日志分别报告内核状态 7 和第 16 行的数值偏差，关闭断言后依然生效。",
+  "results": [
+    {
+      "label": "发布构建不依赖 assert",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "内核返回 7",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "label": "错误列显示行号和实测值",
+      "exit": 1,
+      "expected": 1
+    }
+  ],
+  "sha256": {
+    "changes.patch": "8358e9c95e41da0568d7acb85b12eb88d79c9675e5eb46181e219b0e6e60a4a7",
+    "request.txt": "cb3ecbb00c9ab12605e256a3f445807cd266c12d5de1d5dc83d08c05490be6c0",
+    "checks.log": "e230da6896a98808c2f6e11e74baa3635216f710f924804f5fe6cd013642531e"
+  }
+}

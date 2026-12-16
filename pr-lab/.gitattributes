@@ -1,0 +1,5 @@
+*.bundle -text
+*.patch -text
+*.log -text
+request.txt -text
+review.json -text

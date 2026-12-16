@@ -1,0 +1,15 @@
+diff --git a/unittesting/ComputeSPMV_ref/main.cpp b/unittesting/ComputeSPMV_ref/main.cpp
+index 23d38eafd4650e11be4aa03a1c0345ab6b9f3b62..8f2e378295fecd57848d6987e7927baaaa5e7ecf 100644
+--- a/unittesting/ComputeSPMV_ref/main.cpp
++++ b/unittesting/ComputeSPMV_ref/main.cpp
+@@ -26,9 +26,9 @@ int main() {
+       for (int i = 0; i < nx; ++i) {
+         const int row = (k*ny + j)*nx + i;
+         input[row] = a[i]*b[j]*c[k];
+-        output[row] = 0.0;
+         expected[row] = 27.0*input[row] -
+             axisSum(a, i, nx)*axisSum(b, j, ny)*axisSum(c, k, nz);
++        output[row] = expected[row] + 1.0;  // Detect missing writes without relying on NaNs.
+       }
+     }
+   }

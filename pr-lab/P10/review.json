@@ -1,0 +1,82 @@
+{
+  "id": "P10",
+  "title": "用一条命令复测两种构建并确认失败能传回调用方",
+  "why": "让维护者能一次验证串行和 OpenMP，独立串行目标仍无需 OpenMP。检查旧版语言模式、连续存储、退出码和改动范围。",
+  "branch": "practice/p10-check-all",
+  "base": "ce5e578ca9423fa7d4dd6b73ce56d4aec2630a0a",
+  "head": "c66ab00fb16bd2490b050f793ef8d2c7097dbfa6",
+  "after": "89ae09f947b205c46b86979d48299848ec7e320e",
+  "ins": 4,
+  "dels": 1,
+  "merged": true,
+  "decision": "两种形状、串行与五档 OpenMP 均通过。C++03 和连续存储变体也通过，错列、漏写和内核非零状态都得到预期失败。综合差异只含一个测试源文件和一个 Makefile。",
+  "results": [
+    {
+      "label": "串行和并行各检查两种形状",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "1 线程复查 66 行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "2 线程复查 66 行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "4 线程复查 66 行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "6 线程复查 66 行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "12 线程复查 66 行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "C++03 串行",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "连续存储和 32 位全局索引并行版",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "清理独立测试",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "label": "快速浮点下的漏写必须报错",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "label": "并行版必须发现错误列",
+      "exit": 1,
+      "expected": 1
+    },
+    {
+      "label": "内核错误须传回调用方",
+      "exit": 1,
+      "expected": 1
+    }
+  ],
+  "sha256": {
+    "changes.patch": "83bbb1c56962419e01f8ca7da7580afae34260c2eb4f5f9704f0cd669dc8e4eb",
+    "request.txt": "e9b76dfe289a5fefd48ee167fb5ee210fcc79d690304c3298a7479aa56b54a6f",
+    "checks.log": "f2fea5bc3e58a3d44a1a0be464ebb4cda9cfed8cb75579bb66518e5cc6a09273",
+    "recheck.log": "c1631ad26089f2436a0e6ad23e9f960b2049efee5633f77182247be91bafaea5"
+  },
+  "recheck": "第一次以相对路径逐档调用 exe，Windows 有机会优先选中工具目录的旧文件。这五行初测作废。已从对应 Git 树重新编译，以绝对路径核对程序哈希与每次输出，结论只采用 recheck.log。"
+}

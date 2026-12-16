@@ -1,0 +1,18 @@
+The following changes since commit ecdbf2af2a8f06caa89dfa5ce3a5f13cf058f61a:
+
+  [LOCAL SIMULATION P08] integrate verified change (2026-12-16 13:40:32 +0800)
+
+are available in the Git repository at:
+
+  ../mirror.git practice/p09-coordinates
+
+for you to fetch changes up to 564ae37066fa962542ec15f33e44f5030fce9c34:
+
+  [LOCAL SIMULATION P09] 给错误附上网格尺寸和三维坐标 (2026-12-16 13:40:38 +0800)
+
+----------------------------------------------------------------
+Codex (local simulation) (1):
+      [LOCAL SIMULATION P09] 给错误附上网格尺寸和三维坐标
+
+ unittesting/ComputeSPMV_ref/main.cpp | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)

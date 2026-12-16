@@ -1,0 +1,37 @@
+diff --git a/unittesting/ComputeSPMV_ref/main.cpp b/unittesting/ComputeSPMV_ref/main.cpp
+index 8f2e378295fecd57848d6987e7927baaaa5e7ecf..1e5bc8a9aae1928dcec9f9d598c8c59478a65958 100644
+--- a/unittesting/ComputeSPMV_ref/main.cpp
++++ b/unittesting/ComputeSPMV_ref/main.cpp
+@@ -9,12 +9,9 @@ static double axisSum(const double *v, int i, int n) {
+   return v[i] + (i > 0 ? v[i-1] : 0.0) + (i+1 < n ? v[i+1] : 0.0);
+ }
+ 
+-int main() {
+-  const int nx = 3, ny = 4, nz = 5, n = nx*ny*nz;
+-  // Distinct prime factors give each column a unique, signed input value.
+-  const double a[nx] = {2, -3, 5};
+-  const double b[ny] = {-7, 11, 13, -17};
+-  const double c[nz] = {19, -23, 29, 31, 37};
++template<int nx, int ny, int nz>
++static int checkGrid(const double (&a)[nx], const double (&b)[ny], const double (&c)[nz]) {
++  const int n = nx*ny*nz;
+   double input[n], output[n], expected[n];
+   Vector x = {n, input, 0}, y = {n, output, 0};
+ 
+@@ -59,3 +56,16 @@ int main() {
+   std::cout << "ComputeSPMV_ref passed all " << n << " rows" << std::endl;
+   return 0;
+ }
++
++int main() {
++  // Distinct prime factors give each column a unique signed input value.
++  const double a[] = {2, -3, 5};
++  const double b[] = {-7, 11, 13, -17};
++  const double c[] = {19, -23, 29, 31, 37};
++  if (checkGrid(a, b, c)) return 1;
++
++  // A single plane clips both sides of the first axis.
++  const double plane[] = {7};
++  const double pair[] = {-11, 13};
++  return checkGrid(plane, pair, a);
++}

@@ -1,0 +1,19 @@
+The following changes since commit e258abbb9cd0420bd04e39c4bed728dbc8933b87:
+
+  [LOCAL SIMULATION P05] integrate verified change (2026-12-16 13:39:07 +0800)
+
+are available in the Git repository at:
+
+  ../mirror.git practice/p06-make
+
+for you to fetch changes up to b47cfebe100c4e53a66df3d0029eb44c7827a5b5:
+
+  [LOCAL SIMULATION P06] 增加独立串行复测入口 (2026-12-16 13:39:52 +0800)
+
+----------------------------------------------------------------
+Codex (local simulation) (1):
+      [LOCAL SIMULATION P06] 增加独立串行复测入口
+
+ unittesting/ComputeSPMV_ref/Makefile | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+ create mode 100644 unittesting/ComputeSPMV_ref/Makefile
