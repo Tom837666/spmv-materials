@@ -1,0 +1,4 @@
+Downloading https://sparse.tamu.edu/MM/Williams/mac_econ_fwd500.tar.gz
+Verified data/mac_econ_fwd500.mtx  af42fcc1e72ef6c470ed247358cd7dd19dcf4d3e05acd354087717b66abc1684
+Downloading https://sparse.tamu.edu/MM/SNAP/email-EuAll.tar.gz
+Verified data/email-EuAll.mtx  45b93a767f37105dee48d6ba0689a27b34458139239d1a309d4f5cc1e0834344

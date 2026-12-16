@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.csv -text
+*.pdf -text
+*.pptx -text
+*.png -text
+*.patch -text
