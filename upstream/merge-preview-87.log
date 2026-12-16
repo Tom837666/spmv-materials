@@ -1,0 +1,21 @@
+Local test of the temporary GitHub merge preview for HPCG PR #87.
+The upstream PR was open at the time of the test. This is a local test, not an upstream approval or merge.
+Source: https://github.com/hpcg-benchmark/hpcg/pull/87
+Upstream master: 114602d458d1034faa52b71e4c15aba9b3a17698
+PR head: e4b3ef92763501602d7964079475caa2b66ab9f0
+Build: mingw32-make -C unittesting/ComputeSPMV_ref -j2 check-all
+Runtime: Windows x86-64, GCC 16.2, OMP_DYNAMIC=FALSE. The six direct runs used absolute binary paths.
+
+Verified preview parents and tree for open PR 87 fee98540617135dd4788ce0aa48595dca5449f36
+Remote: https://github.com/hpcg-benchmark/hpcg.git refs/pull/87/merge tip: fee98540617135dd4788ce0aa48595dca5449f36
+Tree verified: da19aa50423f421a2eeb011ba7761ad3dc54228d
+unittesting/ComputeSPMV_ref/Makefile | 21 ++++++++++
+ unittesting/ComputeSPMV_ref/main.cpp | 75 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 96 insertions(+)
+test_spmv.exe OMP_NUM_THREADS=1 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=1 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=2 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=4 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=6 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=12 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+All serial and OpenMP configurations passed on the GitHub checkout.

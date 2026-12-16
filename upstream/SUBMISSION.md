@@ -2,7 +2,7 @@
 
 [上游 PR #87](https://github.com/hpcg-benchmark/hpcg/pull/87) · [文件差异](https://github.com/hpcg-benchmark/hpcg/pull/87/files) · [公开提交](https://github.com/Tom837666/hpcg/commit/e4b3ef92763501602d7964079475caa2b66ab9f0) · [复测步骤](PR.md) · [补丁验证](validation.log) · [从上游拉取 PR 后的复测](github-pr-87.log)
 
-GitHub 创建时间为 2026-12-16 14:27:02，最近一次核对为 2026-12-16 14:27:38，均为北京时间。后续状态以 PR 页面为准。
+GitHub 创建时间为 2026-12-16 14:27:02，本记录核对时间为 2026-12-16 17:04:47，均为北京时间。后续状态以 PR 页面为准。
 
 | 核对项 | 结果 |
 |---|---|
@@ -13,6 +13,14 @@ GitHub 创建时间为 2026-12-16 14:27:02，最近一次核对为 2026-12-16 14
 | PR 状态 | 开放，尚未合并 |
 | [正式审查](https://github.com/hpcg-benchmark/hpcg/pull/87) | 暂无正式审查记录 |
 | [GitHub Checks](https://github.com/hpcg-benchmark/hpcg/pull/87/checks) | 未见运行记录 |
+
+## 试合并复测与审阅请求
+
+2026-12-16 14:47:51（北京时间），提交者通过 [PR #87 下的公开留言](https://github.com/hpcg-benchmark/hpcg/pull/87#issuecomment-7761917953) 补充复测结果，并请维护者审阅测试及独立 Makefile 的目录安排。该留言由 Codex 按账户持有者的明确授权发布。正式审查记录见上表。
+
+- GitHub 为对比生成了临时试合并版本 `fee9854`。核对其两个父提交，分别是上游 `master` 的 `114602d` 和 PR 的 `e4b3ef9`。试合并与 PR 源分支对应的 Git 树一致。上游主分支仍停在 `114602d`。
+- 在干净目录拉取 `refs/pull/87/merge`，执行 `check-all` 并单独复跑。串行及 OpenMP 1、2、4、6、12 线程均通过 3×4×5 和 1×2×3 两组测试。详见[本地试合并复测日志](merge-preview-87.log)。
+- 试合并仅用于检验代码能否一起构建和运行。第 68 页的上游合并加分以官方 PR 记录为准。
 
 ## 两个私有仓库与公开贡献
 
