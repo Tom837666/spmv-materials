@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>SpMV 实验与答辩 · 多核 CPU 上的稀疏矩阵向量乘法优化</title>
+<style>
+:root{--ink:#102f41;--sub:#476170;--quiet:#617580;--line:#d4dfdf;--paper:#fff;--mist:#f3f7f6;--teal:#00786d;--mint:#e0f3ed;--navy:#305b7c;--rust:#984423;--back:#fff3e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font:15px/1.7 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--ink)}
+button,input,select{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:none}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ed8b40;outline-offset:3px}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
+h1,h2,h3{line-height:1.36;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(25px,3vw,40px);margin:6px 0 10px}
+.mobTitle{display:none}
+h2{font-size:23px}
+h3{font-size:18px}
+code,.mono,.num,svg text{font-family:Consolas,"SFMono-Regular","Microsoft YaHei UI",monospace;font-variant-numeric:tabular-nums}
+strong,b{font-weight:700}
+small,.small{font-size:13px;color:var(--sub)}
+.wrap{max-width:1232px;margin:auto;padding:0 36px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+.nav,.flex,.links,.brand,.key,.controls,.tabs,footer .wrap{display:flex;align-items:center;gap:16px}
+.nav,.between,footer .wrap{justify-content:space-between}
+.nav{min-height:62px}
+.nav a,.links a,.btn{text-decoration:none}
+.nav a{font-size:14px;font-weight:600;color:var(--sub)}
+.nav a:hover,.links a:hover{text-decoration:underline}
+.nav .navlinks{display:flex;align-items:center;gap:24px}
+.brand{gap:10px;font-size:16px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.brand span{font-size:13px;font-weight:500;border-left:1px solid var(--line);padding-left:12px;margin-left:2px}
+header{background:var(--ink);color:white}
+.hero{padding-top:30px;padding-bottom:32px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+.eyebrow,.kicker{color:var(--teal);font-size:13px;font-weight:700;letter-spacing:.06em}
+.eyebrow{color:#89ddce;font-weight:600}
+.lead{color:#cfdee5;font-size:15px;line-height:1.8}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.btn{color:white;border:1px solid #8aa7b4;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:7px;font-size:14px;font-weight:600;white-space:nowrap}
+.btn:hover{color:white;background:#ffffff15}
+.btn.hot,.btn.hot:hover{background:#93e3d1;color:#0c3839;border-color:#93e3d1}
+.btn.hot:hover{background:#c7f4eb}
+.official{font-size:13px;display:flex;gap:18px;justify-content:flex-end;margin-top:12px}
+header a:not(.btn),header a:not(.btn):hover{color:#d6ebf1}
+main.wrap{padding-top:26px;padding-bottom:26px}
+.controls{flex-wrap:wrap;column-gap:26px;row-gap:14px;padding-bottom:18px}
+label,legend,.cap{font-size:13px;color:var(--sub);font-weight:600}
+.field{display:flex;gap:10px;align-items:center;min-width:0}
+select,.tabs{height:42px;border:1px solid #bdcfd2;border-radius:7px;background:#fff}
+select{padding:0 26px 0 10px;max-width:100%;font-weight:600}
+.tabs{display:inline-flex;gap:0;padding:3px}
+.tabs button{height:34px;min-width:42px;border-radius:5px;font-weight:600}
+.tabs button:hover,.jump:hover{background:var(--mist)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.reset{margin-left:auto;color:var(--teal);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.quicklinks{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:12px}
+.quicklinks button{padding:0;color:var(--teal);font-size:14px}
+.quicklinks button:after{content:' ↗';font-size:12px}
+.quicklinks button:hover{text-decoration:underline;text-underline-offset:4px}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px;box-shadow:0 2px 4px #173c4703}
+.padded{padding:24px 26px}
+.boxhead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.boxhead h2{margin-top:3px}
+.boxhead .small{padding-top:6px}
+.resulthead{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap}
+.resulthead .mono{color:var(--sub);font-size:13px}
+#headnote{color:var(--sub);max-width:830px;font-size:15px;margin-top:5px}
+.stats{display:grid;grid-template-columns:1.05fr 1fr 1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:19px 0;margin:20px 0}
+.stat{border-left:1px solid var(--line);padding:0 20px}
+.stat:first-child{border:none;padding-left:0}
+.stat:last-child{padding-right:0}
+.stat dt{font-size:13px;color:var(--sub)}
+.stat dd{line-height:1.27;display:flex;align-items:baseline;gap:5px;margin:4px 0;font-size:30px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.stat dd small{font-size:14px;letter-spacing:0;font-weight:500}
+.stat .note{color:var(--sub);font-size:13px}
+.good{color:var(--teal)}
+.slow{color:var(--rust)}
+.multicol{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:stretch}
+.versus{display:grid;grid-template-columns:1.28fr 1fr;gap:30px}
+.model{padding-left:28px;border-left:1px solid var(--line)}
+.gridhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+#timing{display:grid;gap:10px}
+.barline{display:grid;align-items:center;grid-template-columns:108px 1fr 68px;gap:10px;font-size:13px}
+.barline .bar{height:14px;background:#f0f4f5;position:relative;border-radius:2px}
+.length,.interval,.chunk,.slim{display:block}
+.length{height:100%;background:#92a9b8;border-radius:2px}
+.rows{background:var(--navy)}
+.adaptive{background:var(--teal)}
+.interval{height:2px;background:#122a3a;position:absolute;top:6px;min-width:1px}
+.interval:before,.interval:after{content:'';display:block;width:2px;height:8px;position:absolute;top:-3px;background:#122a3a}
+.interval:before{left:0}.interval:after{right:0}
+.value{text-align:right;white-space:nowrap;font-size:15px}
+.chartnote,.explain{color:var(--sub);font-size:13px;line-height:1.8;margin-top:12px}
+.explain{font-size:14px}
+.short{margin-top:5px}
+input[type=range]{width:100%;accent-color:var(--teal);margin:8px 0 2px;display:block}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.between{display:flex;align-items:center;gap:8px}
+#countLabel{color:var(--teal);font-size:17px;font-weight:700}
+.modelrow{display:grid;grid-template-columns:58px 1fr 96px;gap:12px;align-items:center;font-size:13px;margin-bottom:6px}
+.modelrow .length{height:9px}
+#saving{padding:9px 12px;background:var(--mint);color:#085e54;border-radius:5px;margin-top:10px;font-size:14px;font-weight:600}
+#saving.slow{background:var(--back);color:var(--rust)}
+details{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;color:var(--teal);font-size:14px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px;white-space:nowrap;text-align:right}
+th{color:var(--sub);background:var(--mist);font-weight:600}
+th,td{padding:8px 10px;border-bottom:1px solid #e6ecee}
+td:first-child,th:first-child{text-align:left}
+tr.emph td{background:#e5f5f1;color:#005b54;font-weight:600}
+.num{font-size:15px}
+.notehead{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.notehead .num{font-size:19px;font-weight:700;color:var(--teal)}
+.key{font-size:12px;color:var(--sub);flex-wrap:wrap;gap:6px 14px}
+.key span{display:flex;align-items:center;gap:6px}
+.swatch{display:inline-block;width:12px;height:9px;border-radius:2px}
+#partitions{margin-top:15px;display:flex;gap:6px;align-items:flex-end;border-bottom:1px solid var(--line)}
+.pair{height:124px;display:flex;flex:1;justify-content:center;align-items:flex-end;gap:2px;position:relative}
+.pair .chunk{width:36%;max-width:30px;border-radius:2px 2px 0 0}
+#tid{display:flex;gap:6px}
+#tid span{flex:1;text-align:center;font-size:12px;color:var(--sub);margin-top:3px}
+#paths{display:flex;overflow:hidden;border-radius:3px;height:16px;margin:10px 0 12px}
+#pathKey{display:grid;grid-template-columns:1fr auto;row-gap:6px;align-items:center}
+#pathKey span{display:flex;gap:8px;align-items:center;font-size:14px}
+#pathKey .num{font-size:15px}
+#roof svg{width:100%;height:auto;display:block}
+.rooflabel{font:12px "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;fill:var(--sub)}
+.roofgrid{stroke:#dce5e6;stroke-width:1}
+.readings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px}
+.readings small{display:block}
+.readings strong{font-size:17px}
+#trials{display:grid;gap:4px;margin:16px 0}
+.trial{display:grid;grid-template-columns:70px 1fr 72px;text-align:left;align-items:center;gap:12px;font-size:13px;text-decoration:none;width:100%;padding:5px 6px;border-radius:5px;color:var(--ink)}
+.trial:hover{background:var(--mist)}
+.trial[aria-pressed=true]{background:#e6f4f0;font-weight:700}
+.track{height:9px;background:#e9eef0;position:relative}
+.track .length{background:var(--teal)}
+.track .length.down{background:#b3653e}
+.slash{position:absolute;top:-4px;height:17px;width:1px;background:var(--ink)}
+.subline{border-top:1px solid var(--line);padding-top:16px;margin-top:14px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:32px 0 14px}
+#sources{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}
+.cols p{font-size:14px;margin:8px 0 0;color:var(--sub)}
+.cols ul{padding-left:17px;margin:8px 0}
+.cols li{padding:2px 0;font-size:14px}
+pre{font-family:Consolas,"Microsoft YaHei UI",monospace;background:var(--mist);padding:14px 16px;border-radius:6px;overflow:auto;font-size:14px;margin:10px 0}
+footer{padding:16px 0 28px;color:var(--sub);font-size:13px}
+footer .wrap{align-items:flex-start}
+details p{font-size:14px;color:var(--sub);margin:10px 0}
+section{scroll-margin-top:18px}
+@media(max-width:1020px){
+ .wrap{padding-left:24px;padding-right:24px}
+ .hero{grid-template-columns:1fr}
+ .downloads{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+ .official{justify-content:flex-start;margin-top:0}
+ .controls{column-gap:18px}
+ .controls .reset{margin-left:0}
+ .stat{padding:0 14px}.stat dd{font-size:26px}
+ .versus{gap:20px;grid-template-columns:1.12fr 1fr}
+ .model{padding-left:20px}
+ .padded{padding:20px}
+ .barline{grid-template-columns:98px 1fr 60px}
+ .multicol{grid-template-columns:1fr 1fr}
+ .cols{gap:16px}
+}
+@media(max-width:800px){
+ .nav .navlinks{gap:14px}.brand span{display:none}
+ .stats{grid-template-columns:1fr 1fr;gap:16px 0}
+ .stat,.stat:nth-child(2n){padding:0 16px}
+ .stat:nth-child(odd){padding-left:0;border:none}.stat:nth-child(even){padding-right:0}
+ .multicol,.cols,.versus{grid-template-columns:1fr}
+ .multicol{gap:0}.cols{gap:22px}
+ .model{padding:20px 0 0;border:0;border-top:1px solid var(--line)}
+ .field:first-child{flex-basis:100%}
+ .controls{gap:10px 20px}
+ .quicklinks{gap:8px 18px}
+ .hero{padding-top:22px;padding-bottom:22px}
+ .official{margin-top:3px}
+ footer .wrap{flex-wrap:wrap}
+}
+@media(max-width:540px){
+ body{font-size:14px}.wrap{padding-left:14px;padding-right:14px}
+ .padded{padding:17px 14px}
+ .nav{min-height:52px}
+ .nav .navlinks{gap:12px}
+ .nav .navlinks a{font-size:13px}
+ .nav .navlinks a:first-child,.nav .navlinks a:nth-child(2){display:none}
+ .nav .navlinks a{white-space:nowrap}
+ .mobTitle{display:block}
+ .actions{gap:6px}
+ .btn{font-size:13px;padding:8px 10px}
+ .lead{font-size:14px}
+ .stat dd{font-size:24px}
+ .stat .note{font-size:12px}.stat dd small{font-size:12px}
+ .stat{padding:0 6px}.stat:nth-child(even){padding-left:10px}
+ .stats{gap:16px 0}
+ .field{font-size:14px}
+ .field:first-child select{flex:1;min-width:0}
+ .field label,.field .cap{min-width:32px}
+ .tabs button{min-width:40px}
+ .barline{grid-template-columns:92px 1fr 58px;gap:7px}
+ .modelrow{gap:7px}
+ h2{font-size:21px}h3{font-size:17px}
+ .resulthead{gap:4px 12px}
+ .readings strong{font-size:15px}
+ .readings small{font-size:12px}
+ .pair{height:105px}.trial{grid-template-columns:60px 1fr 64px}
+ #tid span{font-size:10px}
+ .hero h1{text-wrap:initial}
+ .mono{overflow-wrap:anywhere}
+}
+@media(max-width:375px){
+ .nav .navlinks a:nth-child(3){display:none}.nav .navlinks a:nth-child(2){display:block}
+ .brand{font-size:14px;gap:6px}
+ .hero h1{font-size:23px}
+ .official{gap:10px;flex-wrap:wrap}
+ .hero .btn{padding:7px;font-size:12px}
+ .stats .stat dd{font-size:21px}
+ .barline{grid-template-columns:83px 1fr 52px;font-size:12px}
+ .value{font-size:13px}
+}
+@media(max-width:330px){.nav .navlinks a:nth-child(2){display:none}}
+@media print{
+ body{background:#fff;font-size:11pt}
+ nav,.reset,.quicklinks,.downloads,footer,.actions{display:none}
+ header,header *{color:var(--ink)!important;background:#fff}
+ .wrap{width:100%;padding:0}
+ *{print-color-adjust:exact}
+ .sheet,.model,#roof,.cols,details{break-inside:avoid}
+ .sheet{border:1px solid #aaa;box-shadow:none}
+ .stats{grid-template-columns:repeat(4,1fr)}.stat{padding:0 10px}.stat dd{font-size:18px}
+ .multicol{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<nav aria-label="项目导航"><div class="wrap nav">
+  <div class="brand"><svg viewBox="0 0 28 28" width="29" height="29" fill="#133b51" aria-hidden="true"><path d="M1 1h7v7H1zM10.5 10.5h7v7h-7zM20 20h7v7h-7zM1 20h7v7H1z"/><path fill="#008b7a" d="M20 1h7v7h-7zM10.5 1h7v7h-7zM1 10.5h7v7H1z"/></svg>SpMV / CSR <span>计算机组成与体系结构</span></div>
+  <div class="navlinks"><a href="#experiment">性能对照</a><a href="#path">执行路径</a><a href="#roofline">Roofline</a><a href="#submit">提交与答辩</a></div>
+</div></nav>
+<header><div class="wrap hero">
+  <div>
+    <div class="eyebrow">OpenMP　/　AVX2　/　双精度</div>
+    <h1>多核 CPU 上的<br class="mobTitle">稀疏矩阵向量乘法优化</h1>
+    <p class="lead">12 种输入，5 档线程。比较长行分布、跨行复用和建表开销对性能的影响。</p>
+  </div>
+  <div class="downloads">
+    <div class="actions">
+      <a class="btn hot" href="SpMV项目报告.pdf">项目报告 PDF</a>
+      <a class="btn" href="SpMV答辩.pptx">答辩 PPT</a>
+      <a class="btn" href="SpMV答辩放映版.pdf">放映版 PDF</a>
+    </div>
+    <div class="official"><a href="HANDIN.md">提交清单</a><a href="答辩手卡.pdf">五分钟讲稿与问答</a><a href="https://github.com/hpcg-benchmark/hpcg/pull/87">上游 PR #87 ↗</a></div>
+  </div>
+</div></header>
+<main class="wrap">
+  <noscript><p>请启用 JavaScript 查看交互实验。上方的报告、幻灯片和讲稿可直接打开。</p></noscript>
+  <section id="experiment" aria-labelledby="experiment-title">
+    <div class="controls">
+      <div class="field"><label for="matrix">矩阵</label><select id="matrix">
+        <optgroup label="结构化网格与真实输入">
+          <option value="stencil27">三维 27 点网格</option>
+          <option value="email-EuAll">邮件图 · email-EuAll</option>
+          <option value="mac_econ_fwd500">经济模型 · mac_econ_fwd500</option>
+        </optgroup>
+        <optgroup label="合成矩阵 · 每行平均非零元数">
+          <option value="uniform_4">等长 · 平均 4 项</option>
+          <option value="shuffled_4">长行散布 · 平均 4 项</option>
+          <option value="clustered_4">长行集中 · 平均 4 项</option>
+          <option value="uniform_12">等长 · 平均 12 项</option>
+          <option value="shuffled_12">长行散布 · 平均 12 项</option>
+          <option value="clustered_12">长行集中 · 平均 12 项</option>
+          <option value="uniform_24">等长 · 平均 24 项</option>
+          <option value="shuffled_24">长行散布 · 平均 24 项</option>
+          <option value="clustered_24">长行集中 · 平均 24 项</option>
+        </optgroup>
+      </select></div>
+      <div class="field"><span id="team-label" class="cap">线程</span><div class="tabs" id="teams" role="group" aria-labelledby="team-label">
+        <button type="button" data-team="1" aria-pressed="false">1</button><button type="button" data-team="2" aria-pressed="false">2</button><button type="button" data-team="4" aria-pressed="false">4</button><button type="button" data-team="6" aria-pressed="true">6</button><button type="button" data-team="12" aria-pressed="false">12</button>
+      </div></div>
+      <div class="field"><label for="round">轮次</label><select id="round"></select></div>
+      <button type="button" class="reset" id="reset">恢复主测示例</button>
+    </div>
+    <div class="quicklinks"><span class="cap">答辩示例</span><button type="button" data-pick="stencil27">网格的建表成本</button><button type="button" data-pick="email-EuAll">邮件图的分区</button><button type="button" data-pick="mac_econ_fwd500">没有加速的反例</button><button type="button" data-pick="clustered_24">长行集中的对照</button></div>
+    <div class="sheet padded">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="resulthead"><h2 id="experiment-title">同线程内核对照</h2><span class="mono" id="dimensions"></span></div>
+        <p id="headnote"></p>
+        <dl class="stats" id="metrics"></dl>
+      </div>
+      <div class="versus">
+        <div>
+          <div class="gridhead"><h3>各内核的单次耗时</h3><span class="small">中位数，单位为 ms</span></div>
+          <div id="timing"></div>
+          <p class="chartnote">条长表示中位数，黑线表示中间 50% 样本的范围。每组预热 3 次，计时 20 轮，每轮连续运行 3 次取单次均值。建表时间另计。</p>
+        </div>
+        <div class="model">
+          <div class="gridhead"><h3>建表后，调用多少次才划算？</h3></div>
+          <div class="between"><label for="calls">相同矩阵和线程数下的调用次数</label><output id="countLabel" for="calls"></output></div>
+          <input type="range" id="calls" min="1" max="40" value="4" step="1">
+          <div class="scale"><span>1 次</span><span>40 次</span></div>
+          <div id="cost"></div><p id="saving" role="status"></p>
+          <p class="chartnote" id="costNote"></p>
+        </div>
+      </div>
+      <details id="exact"><summary>查看各方法的四分位数、有效带宽、吞吐与误差</summary>
+        <div class="tablewrap"><table><thead><tr><th>方法</th><th>Q1 / ms</th><th>中位 / ms</th><th>Q3 / ms</th><th>建表 / μs</th><th>同线程加速比</th><th>GB/s</th><th>GFLOP/s</th><th>最大绝对误差</th></tr></thead><tbody id="detailsData"></tbody></table></div>
+        <p>验证时按行使用 long double 累加，逐元素确认有限且误差 ≤ 10⁻¹⁰ × (1 + |参考值|)。HPCG 使用同一组数值和索引，只计参考内核，不计接口适配时间。</p>
+      </details>
+    </div>
+  </section>
+  <section id="path" aria-labelledby="path-title">
+    <div class="sec"><h2 id="path-title">程序走了哪条路径？</h2><a class="small" href="results/replication/plan.csv">查看 60 组执行计划 CSV</a></div>
+    <div class="multicol">
+      <article class="sheet padded">
+        <div class="notehead"><h3>线程分区与负载比</h3><span class="num" id="rho"></span></div>
+        <div class="key"><span><i class="swatch rows"></i>等行分区</span><span><i class="swatch adaptive"></i>自适应分区</span><span>柱高为非零元数</span></div>
+        <div id="partitions" role="img" aria-label="各分区非零元数对照"></div><div id="tid"></div>
+        <p class="explain" id="partitionNote"></p>
+        <details><summary>逐个分区核对工作量</summary>
+          <div class="tablewrap"><table><thead><tr><th>分区</th><th>等行分区</th><th>自适应分区</th></tr></thead><tbody id="partsData"></tbody></table></div>
+          <p>ρ 为最重分区的非零元数除以均值。调整时按目标累计非零元数查找整行边界。它近似衡量计算量，无法单独反映访存与调度开销。</p>
+        </details>
+      </article>
+      <article class="sheet padded">
+        <div class="notehead"><h3>自适应内核的行覆盖</h3><span id="vectorRate" class="num"></span></div>
+        <div id="paths"></div><div id="pathKey"></div>
+        <p class="explain" id="vectorNote"></p>
+        <p class="chartnote">各类行数来自同版本的独立检查程序。带有标量尾部的 gather 行只计一次，避免重复统计。计数在计时段之外完成。</p>
+      </article>
+    </div>
+  </section>
+  <section id="roofline" aria-labelledby="roof-title">
+    <div class="sec"><h2 id="roof-title">带宽、算力与测量波动</h2><a class="small" href="results/replication/README.md">五轮补测方法与局限</a></div>
+    <div class="multicol">
+      <figure class="sheet padded">
+        <div class="notehead"><h3>经验 Roofline</h3><span class="small">双对数坐标</span></div>
+        <div class="key"><span><i class="swatch rows"></i>校准参考线</span><span><i class="swatch adaptive"></i>选中输入</span><span><i class="swatch" style="background:#92a9b8"></i>同轮其他输入</span></div>
+        <div id="roof"></div><div id="readings" class="readings"></div>
+        <figcaption id="roofNote" class="explain"></figcaption>
+        <details><summary>带宽和算术强度怎么算？</summary>
+          <p>每个非零元计一次乘和一次加。双精度值与列号共 12 字节，行指针每项 4 字节，输入和输出向量每项 8 字节。逻辑字节数 B = 12 × nnz + 4 × (行数 + 1) + 8 × (行数 + 列数)。算术强度 I = 2 × nnz ÷ B。</p>
+          <p>每档线程各做 7 次 Triad 带宽与 FMA 吞吐校准，取中位数。参考值是 min(FMA 吞吐, Triad 带宽 × I)。缓存命中与结构复用会改变实际传输量，图上的点可能高于参考线。实验未用内存控制器计数器。</p>
+        </details>
+      </figure>
+      <article class="sheet padded">
+        <div class="notehead"><h3>同一输入，七轮对照</h3><span class="small">相对同线程等行标量</span></div>
+        <p class="small">点选任意一轮即可切换整页数据。竖线为 1 倍，低于 1 表示变慢。</p>
+        <div id="trials"></div>
+        <p id="spread" class="explain"></p>
+        <details><summary>切换线程后，同一内核能加速多少？</summary>
+          <div class="tablewrap"><table><thead><tr><th>线程数</th><th>等行 / ms</th><th>自适应 / ms</th><th>相对自适应 1 线程</th></tr></thead><tbody id="scaling"></tbody></table></div>
+          <p>这里固定自适应方法，比较不同线程数。页面顶部固定线程数，比较不同方法。两个比值的分子不同。</p>
+        </details>
+      </article>
+    </div>
+    <div class="sheet padded">
+      <div class="gridhead"><h3>从结论回到原始记录</h3><span class="small" id="sourceLabel"></span></div>
+      <div id="sources"></div>
+    </div>
+  </section>
+  <section id="submit" aria-labelledby="submit-title">
+    <div class="sec"><h2 id="submit-title">提交、演示与复现</h2><a class="small" href="HANDIN.md">对照评分项查验</a></div>
+    <div class="sheet padded">
+      <div class="cols">
+        <article><h3>展示实验结果</h3><ul>
+          <li><a href="SpMV项目报告.pdf">项目报告 · 9 页</a></li>
+          <li><a href="SpMV答辩.pptx">可编辑答辩稿与演讲备注</a></li>
+          <li><a href="SpMV答辩放映版.pdf">固定版式放映 PDF</a></li>
+          <li><a href="答辩手卡.pdf">五分钟讲稿与问答</a> · <a href="DEFENSE.md">文字稿</a></li>
+        </ul></article>
+        <article><h3>核对两个私有仓库</h3><ul>
+          <li><a href="https://github.com/Tom837666/spmv-core/tree/course/hpcg">核心代码与离线复现分支 ↗</a></li>
+          <li><a href="https://github.com/Tom837666/spmv-materials">报告、数据与实验日志 ↗</a></li>
+          <li><a href="SOURCES.md">输入来源、版本与许可</a></li>
+          <li><a href="LOG.md">实验记录与工具使用说明</a></li>
+        </ul></article>
+        <article><h3>查证上游贡献</h3><ul>
+          <li><a href="https://github.com/Tom837666/hpcg">HPCG 公开 fork ↗</a></li>
+          <li><a href="https://github.com/hpcg-benchmark/hpcg/pull/87">官方 PR #87 与实时状态 ↗</a></li>
+          <li><a href="upstream/SUBMISSION.md">提交记录</a> · <a href="upstream/merge-preview-87.log">试合并复测</a></li>
+          <li><a href="pr-lab/index.html">10 次本地演练回放</a></li>
+        </ul></article>
+      </div>
+      <details><summary>现场运行命令和预期输出</summary>
+        <p>资料仓库运行第一条命令即可离线核验档案。若要重新编译，使用已克隆的私有核心仓库 course/hpcg 分支，另需 Git、支持 OpenMP 的 g++ 和支持 AVX2、FMA 的 x86-64 CPU。</p>
+        <pre>python tools/verify_submission.py</pre>
+        <p>以下三条命令在核心仓库 course/hpcg 分支的根目录运行。第一步为 525 组核验和 300 条小规模计时。第二步输出 60 个计划。第三步为 6,100 条正式计时。</p>
+        <pre>python course-spmv/run.py --quick
+python course-spmv/explain.py
+python course-spmv/run.py --hpcg</pre>
+        <p>如需从头克隆，请查看 <a href="https://github.com/Tom837666/spmv-core/blob/course/hpcg/COURSE.md">COURSE.md</a>。当场演示一次快测即可。完整计时请在机器空闲时单独运行。</p>
+      </details>
+      <p class="chartnote subline">上游 PR 只提交参考内核测试。课设优化保存在私有仓库。十次本地演练和试合并仅供复核，上游审查及合并状态以 GitHub 为准。私有仓库链接需要先授权访问。</p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Intel Core i5-12400　·　GCC 16.2　·　2026 年 12 月 16 日</span><span>全页数据已内嵌，图表可离线操作。文档链接请保留目录结构。</span></div></footer>
+<script type="application/json" id="archive">%%ARCHIVE%%</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const archive = JSON.parse($('archive').textContent);
+const pairs = Object.entries;
+const fixed = (n, places=2) => Number(n).toFixed(places);
+const integer = n => Number(n).toLocaleString('en-US');
+const pct = (n,total) => Math.min(100,Math.max(0,100*n/total));
+const speed = n => fixed(n, Math.abs(n-1)<0.005 ? 4 : 3)+'×';
+const setup = us => us >= 1000 ? fixed(us/1000)+' ms' : fixed(us,3)+' μs';
+const amount = ms => Math.abs(ms)<.01 ? fixed(ms*1000,2)+' μs' : fixed(ms)+' ms';
+const names = {rows:'等行标量', nnz:'按非零元分区', avx2:'行内 AVX2', nnz_avx2:'分区 + AVX2', adaptive:'自适应', hpcg:'HPCG 参考'};
+let team = 6;
+function current(){
+  const m=$('matrix').value, i=Number($('round').value), t=team;
+  const block=archive.cases[m][t], data=block.data[i];
+  const [n,z]=archive.inputs[m];
+  return {m,i,t,n,z,block,data,p:block.plan,a:data.adaptive,r:data.rows,run:archive.runs[i]};
+}
+function describe({m,t,i,n,z,a,r,data,p,run}){
+  const ratio=a.vs_rows, side=ratio>=1?'good':'slow';
+  const panel=p.panel16_rows+p.panel4_rows;
+  const heading=panel?'跨行 AVX2 复用相邻行':p.repartitioned?
+      (p.gather_rows?'按非零元分区，配合行内 AVX2':'按非零元数重分区'):
+      (p.gather_rows?'等行分区，配合行内 AVX2':'沿用等行标量路径');
+  $('experiment-title').textContent=heading;
+  $('dimensions').textContent=`${m}　${integer(n)} 阶 · ${integer(z)} 个非零元`;
+  let note=`${run.name} · ${t} 线程。`;
+  if(panel)note+='网格的相邻行可共享系数，四个通道分别累加四个输出。未匹配的边界行与不足四行的尾部按标量计算。';
+  else if(p.repartitioned)note+='长行使等行分区的工作量失衡。按累计非零元数调整整行边界后，每个线程负责的乘加次数更接近。';
+  else if(p.gather_rows)note+='原分区已较均衡。平均行长达到 16，内核用列索引分散读入四项，行尾仍按标量处理。';
+  else note+='两个版本采用相同的标量内核和分区。计时差会受系统调度等因素影响，不能据此认定有算法收益。';
+  $('headnote').textContent=note;
+  const other=data.hpcg ?
+      ['相对 HPCG 参考算子',speed(data.hpcg.median_ms/a.median_ms),'',`参考耗时 ${fixed(data.hpcg.median_ms,3)} ms`] :
+      ['相对自适应 1 线程',speed(a.same_method_scaling),'','固定方法比较线程扩展'];
+  const list=[
+    ['相对等行标量',speed(ratio),'',`基线耗时 ${fixed(r.median_ms,3)} ms`,side],
+    ['自适应单次耗时',fixed(a.median_ms,3),'ms',`另计建表 ${setup(a.plan_us)}`],
+    other,
+    ['逻辑有效带宽',fixed(a.effective_GBs),'GB/s',`吞吐 ${fixed(a.GFLOPs)} GFLOP/s`]
+  ];
+  $('metrics').innerHTML=list.map(([key,x,unit,note,cls=''])=>`<div class="stat"><dt>${key}</dt><dd class="${cls}">${x}<small>${unit}</small></dd><div class="note">${note}</div></div>`).join('');
+}
+function methods({data}){
+  const hi=Math.max(...Object.values(data).map(x=>x.q3_ms))*1.02;
+  const order=['rows','nnz','avx2','nnz_avx2','adaptive','hpcg'].filter(v=>v in data);
+  $('timing').innerHTML=order.map(v=>{
+    const d=data[v];
+    return `<div class="barline" title="Q1 至 Q3 为 ${fixed(d.q1_ms,3)} 至 ${fixed(d.q3_ms,3)} ms"><span>${names[v]}</span><div class="bar"><i class="length ${v}" style="width:${pct(d.median_ms,hi)}%"></i><i class="interval" style="left:${pct(d.q1_ms,hi)}%;width:${pct(d.q3_ms-d.q1_ms,hi)}%"></i></div><span class="value mono">${fixed(d.median_ms,3)}</span></div>`;
+  }).join('');
+  $('detailsData').innerHTML=order.map(v=>{
+    const d=data[v];
+    const values=[names[v],...['q1_ms','median_ms','q3_ms'].map(k=>fixed(d[k],3)),
+      v==='hpcg'?'—':fixed(d.plan_us,3),speed(d.vs_rows),fixed(d.effective_GBs),fixed(d.GFLOPs),d.max_abs_error.toExponential(2)];
+    return `<tr class="${v==='adaptive'?'emph':''}">`+values.map(x=>`<td>${x}</td>`).join('')+'</tr>';
+  }).join('');
+}
+function model({a,r,p}){
+  const count=Number($('calls').value), diff=r.median_ms-a.median_ms;
+  const extra=(a.plan_us-r.plan_us)/1000;
+  const base=r.plan_us/1000+count*r.median_ms, adapt=a.plan_us/1000+count*a.median_ms;
+  const saved=base-adapt;
+  $('countLabel').textContent=count+' 次';
+  $('calls').setAttribute('aria-valuetext',count+' 次');
+  $('cost').innerHTML=[['等行',base,'rows'],['自适应',adapt,'adaptive']].map(([name,ms,cls])=>
+    `<div class="modelrow"><span>${name}</span><div><span class="length ${cls}" style="width:${pct(ms,Math.max(base,adapt))}%"></span></div><span class="value mono">${fixed(ms,3)} ms</span></div>`).join('');
+  $('saving').classList.toggle('slow',saved<0);
+  $('saving').textContent=saved===0?'估计两者用时相同':`计入建表，预计${saved>0?'节省':'多用'} ${amount(Math.abs(saved))}`;
+  const first=diff>0?Math.max(1,Math.floor(extra/diff)+1):null;
+  let line=first ? `按本轮中位数，预计从第 ${integer(first)} 次开始获益。` :
+      (extra<0 ? '内核没有更快，重复调用不能维持收益。':'本轮自适应内核未加速，增加调用次数无法回本。');
+  if(!p.repartitioned&&!p.panel16_rows&&!p.panel4_rows&&!p.gather_rows)
+    line='两种方法走同一路径，计时波动不足以推断实际回本次数。';
+  $('costNote').textContent=line+'总耗时按一次建表加上调用次数乘以内核中位数估算。';
+}
+function paths({m,n,z,t,p}){
+  const before=p.equal_row_nnz, after=p.adaptive_nnz;
+  const b=Math.max(...before),a=Math.max(...after),hi=Math.max(b,a);
+  $('rho').textContent=`ρ　${fixed(b*t/z,3)} → ${fixed(a*t/z,3)}`;
+  let bars='',labels='',rows='';
+  for(let j=0;j<t;j++){
+    const msg=`分区 ${j+1}，等行 ${integer(before[j])} 项，自适应 ${integer(after[j])} 项`;
+    bars+=`<div class="pair" title="${msg}"><i class="chunk rows" style="height:${pct(before[j],hi)}%"></i><i class="chunk adaptive" style="height:${pct(after[j],hi)}%"></i></div>`;
+    labels+=`<span>${j+1}</span>`;
+    rows+=`<tr><td>${j+1}</td><td>${integer(before[j])}</td><td>${integer(after[j])}</td></tr>`;
+  }
+  $('partitions').innerHTML=bars;
+  $('partitions').setAttribute('aria-label',`等行各分区非零元为 ${before.join('，')}。自适应为 ${after.join('，')}。`);
+  $('tid').innerHTML=labels;
+  $('partsData').innerHTML=rows+`<tr class="emph"><td>合计</td><td>${integer(z)}</td><td>${integer(z)}</td></tr>`;
+  $('partitionNote').textContent=t===1?'单线程处理全部输出行，负载比为 1。切换到多线程可比较各分区的非零元数。':
+      p.repartitioned?`初始负载比超过 1.15，触发重新分区。最重分区从 ${integer(b)} 项变为 ${integer(a)} 项。切点只落在行边界。`:
+      `初始负载比不超过 1.15，沿用等行划分。最重分区含 ${integer(b)} 项，平均每个分区 ${(z/t).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})} 项。`;
+  const panel=p.panel16_rows+p.panel4_rows;
+  const groups=[['跨行 AVX2 · 每批 16 行',p.panel16_rows,'#00786d'],['跨行 AVX2 · 每批 4 行',p.panel4_rows,'#46aa9e'],
+    ['行内 AVX2 · gather',p.gather_rows,'#305b7c'],['全程标量',p.scalar_only_rows,'#a4b8c3']];
+  $('vectorRate').textContent=`${fixed(pct(panel+p.gather_rows,n))}% 显式 SIMD`;
+  $('paths').innerHTML=groups.map(([label,count,color])=>`<span title="${label} · ${integer(count)} 行" style="width:${pct(count,n)}%;background:${color}"></span>`).join('');
+  $('pathKey').innerHTML=groups.map(([label,count,color])=>
+    `<span><i class="swatch" style="background:${color}"></i>${label}</span><strong class="num">${integer(count)} 行</strong>`).join('');
+  $('vectorNote').textContent=panel?`共 ${integer(panel)} 行通过跨行循环，覆盖 ${integer(p.shared_nnz)} 个非零元。连续行必须等长、系数逐项相同、列号逐项加一。`:
+    p.gather_rows?`平均行长 ${fixed(z/n)}，${integer(p.gather_rows)} 行至少执行一次四路 gather。一次聚集读取后，还要把四路累加值归约到同一行。`:
+    `平均行长 ${fixed(z/n)}，未达到行内向量化阈值 16。没有启用跨行复用，全部 ${integer(n)} 行按标量计算。`;
+}
+
+function roof({m,i,t,a,run}){
+  const [bw,compute]=run.peak[t], ridge=compute/bw;
+  const left=46,right=492,top=29,bottom=203;
+  const logpos=(value,min,max)=>Math.log(value/min)/Math.log(max/min);
+  const X=x=>left+logpos(x,.04,64)*(right-left), Y=y=>bottom-logpos(y,.05,680)*(bottom-top);
+  const txt=(x,y,s,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" class="rooflabel">${s}</text>`;
+  const line=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="roofgrid"/>`;
+  let svg=txt(left,17,'吞吐量 / GFLOP·s⁻¹','start');
+  for(const v of [.1,1,10,100])svg+=line(left,Y(v),right,Y(v))+txt(left-8,Y(v)+4,v,'end');
+  for(const v of [.1,.2,1,10,50])svg+=line(X(v),top,X(v),bottom)+txt(X(v),bottom+17,v);
+  svg+=txt(right,244,'算术强度 / FLOP·B⁻¹','end');
+  svg+=`<path d="M${left} ${Y(bw*.04)} L${X(ridge)} ${Y(compute)} H${right}" fill="none" stroke="#305b7c" stroke-width="2.4" stroke-linejoin="round"/>`;
+  svg+=`<circle cx="${X(ridge)}" cy="${Y(compute)}" r="3.3" fill="#305b7c"/>`;
+  svg+=txt(X(ridge)-9,Y(compute)-4,'转折点 '+fixed(ridge),'end');
+  for(const [name,blocks] of pairs(archive.cases)){
+    const v=blocks[t].data[i].adaptive;
+    if(name!==m)svg+=`<circle cx="${X(v.AI)}" cy="${Y(v.GFLOPs)}" r="3.6" fill="#92a9b8" fill-opacity=".84" stroke="#fff" stroke-width=".7"><title>${name} · ${fixed(v.GFLOPs)} GFLOP/s</title></circle>`;
+  }
+  svg+=`<circle cx="${X(a.AI)}" cy="${Y(a.GFLOPs)}" r="6.4" fill="#00786d" stroke="white" stroke-width="2"><title>${m} · ${fixed(a.GFLOPs)} GFLOP/s</title></circle>`;
+  const label=`${m}，强度 ${fixed(a.AI,3)} FLOP/B，吞吐 ${fixed(a.GFLOPs)} GFLOP/s。转折点 ${fixed(ridge)} FLOP/B。`;
+  $('roof').innerHTML=`<svg viewBox="0 0 510 251" role="img" aria-label="${label}">${svg}</svg>`;
+  $('readings').innerHTML=[['强度 · FLOP/B',fixed(a.AI,3)],['Triad · GB/s',fixed(bw)],['FMA · GFLOP/s',fixed(compute)]].map(([s,v])=>`<div><small>${s}</small><strong>${v}</strong></div>`).join('');
+  const ref=Math.min(compute,bw*a.AI);
+  $('roofNote').textContent=`${t} 线程下，选中点在转折点${a.AI<ridge?'左':'右'}侧。自适应吞吐量为 ${fixed(a.GFLOPs)} GFLOP/s，校准模型给出 ${fixed(ref)} GFLOP/s。`+
+    (a.GFLOPs>ref?'该点高于参考线。逻辑字节量可能高估实际访存量，校准值也受运行状态影响。':'模型用顺序访问的实测带宽作参考。稀疏访问、归约与调度都会影响读数。');
+}
+function comparisons({m,i,t,block,run}){
+  const ratios=block.data.map(v=>v.adaptive.vs_rows);
+  const ref=Math.max(1.1,...ratios)*1.03;
+  for(const [j,value] of ratios.entries()){
+    const row=$('trial'+j);
+    row.setAttribute('aria-pressed',String(i===j));
+    row.setAttribute('aria-label',archive.runs[j].name+' 相对等行标量 '+speed(value));
+    row.innerHTML=`<span>${archive.runs[j].name}</span><span class="track"><i class="length ${value<1?'down':''}" style="width:${pct(value,ref)}%"></i><i class="slash" style="left:${pct(1,ref)}%"></i></span><span class="value mono">${speed(value)}</span>`;
+  }
+  const extras=ratios.slice(2).sort((a,b)=>a-b);
+  const wins=extras.filter(x=>x>1).length;
+  $('spread').textContent=`五轮补测中有 ${wins} 轮自适应更快。五个比值的中位数为 ${speed(extras[2])}，实测范围为 ${speed(extras[0])} 至 ${speed(extras[4])}。主测和复测单列，未计入五轮汇总。`;
+  $('scaling').innerHTML=archive.threads.map(nt=>{
+    const d=archive.cases[m][nt].data[i];
+    return `<tr class="${nt===t?'emph':''}"><td>${nt}</td><td>${fixed(d.rows.median_ms,3)}</td><td>${fixed(d.adaptive.median_ms,3)}</td><td>${speed(d.adaptive.same_method_scaling)}</td></tr>`;
+  }).join('');
+  $('sourceLabel').textContent=`${run.name} · 2026-12-16 ${run.stamp} 开始 · 北京时间`;
+  const links={'raw.csv':'原始计时','summary.csv':'方法汇总','calibration.csv':'原始校准','peaks.csv':'带宽与算力','environment.json':'运行环境','inputs.txt':'矩阵哈希','kernel_tests.txt':'内核测试','matrix_tests.txt':'输入测试'};
+  $('sources').innerHTML=pairs(links).map(([file,label])=>`<a href="${run.root}/${file}">${label}</a>`).join('');
+}
+function render(){
+  const c=current();
+  for(const b of document.querySelectorAll('[data-team]')) b.setAttribute('aria-pressed',String(Number(b.dataset.team)===team));
+  describe(c);methods(c);model(c);paths(c);roof(c);comparisons(c);
+}
+function preset(m){
+  $('matrix').value=m;team=6;
+  $('round').value='0';$('calls').value='4';render();
+}
+for(const [i,run] of archive.runs.entries()){
+  $('round').add(new Option(run.name,i));
+  const b=document.createElement('button');
+  b.type='button';b.className='trial';b.id='trial'+i;
+  b.addEventListener('click',()=>{$('round').value=String(i);render();});
+  $('trials').appendChild(b);
+}
+for(const b of document.querySelectorAll('[data-team]')){
+  b.addEventListener('click',()=>{team=Number(b.dataset.team);render();});
+}
+for(const b of document.querySelectorAll('[data-pick]')) b.addEventListener('click',()=>preset(b.dataset.pick));
+$('matrix').addEventListener('change',render);
+$('round').addEventListener('change',render);
+$('calls').addEventListener('input',()=>model(current()));
+$('reset').addEventListener('click',()=>preset('stencil27'));
+preset('stencil27');
+</script>
+</body>
+</html>

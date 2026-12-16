@@ -1,0 +1,1 @@
+PASS: CSR validation, Matrix Market, synthetic, stencil, SuiteSparse inputs
