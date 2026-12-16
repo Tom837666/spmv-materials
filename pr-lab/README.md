@@ -2,7 +2,7 @@
 
 这些是 2026 年 12 月 16 日在本地执行的 Git 练习。每次从当前集成提交建立候选分支，编译测试，在本机裸仓库生成 git request-pull 和差异，再决定是否合入。共 8 次本地合入，2 次关闭。审查与操作由 Codex 完成。没有模拟外部维护者身份、GitHub 编号、认可或合并记录。
 
-[离线详情页](index.html) · [公开候选补丁](../upstream/hpcg-spmv-test.patch) · [补丁复测记录](../upstream/validation.log)
+[离线详情页](index.html) · [真实上游 PR #87](https://github.com/hpcg-benchmark/hpcg/pull/87) · [最终补丁](../upstream/hpcg-spmv-test.patch) · [补丁复测记录](../upstream/validation.log)
 
 | 编号 | 内容 | 处理 | 原始记录 |
 |---|---|---|---|

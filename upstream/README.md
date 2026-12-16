@@ -1,12 +1,12 @@
 # HPCG 单进程 SpMV 回归测试
 
-[公开候选说明](PR.md) · [最终补丁](hpcg-spmv-test.patch) · [干净副本复测日志](validation.log) · [10 次本地演练](../pr-lab/README.md)
+[hpcg-benchmark/hpcg #87](https://github.com/hpcg-benchmark/hpcg/pull/87) · [真实提交记录](SUBMISSION.md) · [英文说明](PR.md) · [最终补丁](hpcg-spmv-test.patch) · [干净副本复测日志](validation.log) · [10 次本地演练](../pr-lab/README.md)
 
 ## 贡献边界
 
 基准为 [hpcg-benchmark/hpcg 的 114602d](https://github.com/hpcg-benchmark/hpcg/tree/114602d458d1034faa52b71e4c15aba9b3a17698)。增量只包含 unittesting/ComputeSPMV_ref 目录下的 main.cpp 和 Makefile，共 96 行。保留官方 ComputeSPMV_ref、顶层构建和计时逻辑。公开改动验证参考内核的正确性。课程 CPU 优化和私有实验数据不在该补丁中。
 
-只有真实的上游 PR 链接能证明已提交。审核、合并与计分需分别核实。本地 P01–P10 都是练习编号。
+上游 PR 的审查、合并与计分需分别核实。本地 P01–P10 都是练习编号。
 
 ## 输入与原理
 

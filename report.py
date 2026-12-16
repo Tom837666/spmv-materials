@@ -236,11 +236,14 @@ links=[
  ('SuiteSparse Matrix Collection，数据许可 CC BY 4.0，引用及版本见 SOURCES.md','https://sparse.tamu.edu/about'),
  ('J. Leskovec 等，SNAP/email-EuAll，矩阵 ID 2289，2005','https://sparse.tamu.edu/SNAP/email-EuAll'),
  ('S. Williams 等整理，Williams/mac_econ_fwd500，矩阵 ID 2376，2008','https://sparse.tamu.edu/Williams/mac_econ_fwd500'),
- ('S. Williams 等，Roofline 性能模型，Communications of the ACM，2009','https://doi.org/10.1145/1498765.1498785')]
+ ('S. Williams 等，Roofline 性能模型，Communications of the ACM，2009','https://doi.org/10.1145/1498765.1498785'),
+ ('HPCG 上游 PR #87，参考算子回归测试，含两个网格的复测说明','https://github.com/hpcg-benchmark/hpcg/pull/87')]
 for i,(s,url) in enumerate(links):
-    y=618+22*i;txt(X,y,f'[{i+1}]  '+s,9.1,blue)
+    y=618+20*i;txt(X,y,f'[{i+1}]  '+s,9.1,blue)
     C.linkURL(url,(X,H-y-3,R,H-y+11),relative=0,thickness=0)
-note(736,'第 8 讲第 67–70 页用于确定任务和提交要求。工程与材料由 Codex 辅助实现、运行和整理。本文没有将个人项目或本地补丁记为已完成的上游代码贡献。')
+line(X,737,R,737,rule)
+txt(X,755,'2026 年 12 月 16 日提交 PR #87，核对时尚无审查记录，未合并。公开测试核对 66 行，性能数据来自独立工程。',9.2,muted)
+txt(X,772,'课程要求见第 8 讲第 67–70 页。Codex 辅助编写代码、运行实验和整理材料，详见资料仓库 LOG.md。',9.2,muted)
 C.showPage()
 C.save()
 

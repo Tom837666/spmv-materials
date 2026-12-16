@@ -1,0 +1,18 @@
+Checked locally on Windows x86-64 with GCC 16.2.0, GNU Make 4.4.1.
+Source: https://github.com/hpcg-benchmark/hpcg/pull/87
+The clean checkout came from refs/pull/87/head after publication.
+Build: mingw32-make -C unittesting/ComputeSPMV_ref -j2 check-all
+OMP_DYNAMIC=FALSE. The six subsequent runs used absolute binary paths.
+
+Remote: https://github.com/hpcg-benchmark/hpcg.git refs/pull/87/head tip: e4b3ef92763501602d7964079475caa2b66ab9f0
+Tree verified: da19aa50423f421a2eeb011ba7761ad3dc54228d
+unittesting/ComputeSPMV_ref/Makefile | 21 ++++++++++
+ unittesting/ComputeSPMV_ref/main.cpp | 75 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 96 insertions(+)
+test_spmv.exe OMP_NUM_THREADS=1 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=1 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=2 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=4 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=6 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+test_spmv_omp.exe OMP_NUM_THREADS=12 ComputeSPMV_ref passed 3x4x5 (60 rows) ComputeSPMV_ref passed 1x2x3 (6 rows)
+All serial and OpenMP configurations passed on the GitHub checkout.

@@ -1,5 +1,7 @@
 # 多核 CPU 上的稀疏矩阵向量乘法优化
 
+[核心代码](https://github.com/Tom837666/spmv-core) · [上游 PR #87](https://github.com/hpcg-benchmark/hpcg/pull/87) · [提交与审查记录](upstream/SUBMISSION.md) · [项目报告](SpMV项目报告.pdf)
+
 ## 阅读与答辩
 
 | 文件 | 内容 |
@@ -34,10 +36,9 @@ python report.py
 
 ## 提交范围
 
-两个私有仓库用来保存课程材料，需按课程入口确定教师访问方式。第 69 页另要求上游 fork 和实际 PR。本项目的独立代码、性能对照、候选测试补丁都不能替代真实 PR。第 68 页的额外 10% 以合并及实际 review 记录为准。不要在未发生时填写链接或加分。单人系数为 1.0，参与记录须与真实工作一致。
+代码和资料分别保存在两个私有仓库。独立的优化实现与公开 fork 分开管理，公开的 [hpcg-benchmark/hpcg #87](https://github.com/hpcg-benchmark/hpcg/pull/87) 只提交参考内核的回归测试及复测说明。课件第 69 页要求核心仓库为 fork，需由任课教师确认这种分开存放的方式和访问权限。第 68 页另加 10% 取决于上游合并及实际 review 记录。详见[提交核对](upstream/SUBMISSION.md)。
 
-
-### 登录后将两份本地仓库上传至个人 GitHub
+### 后续同步两份私有仓库
 
 两个目录须并排放置，并保持各自的 main 分支工作区干净。只在准备好发布私有仓库时运行。Windows 本机可以双击上一级的“上传两个私有仓库.cmd”，也可以在本仓库根目录运行 python tools/publish_pair.py。需要 Git 和 GitHub CLI，首次登录在 GitHub 官方页面由本人完成。命令行会显示账户名，输入该用户名后发布。只在网页完成授权，不在脚本里输入密码或令牌。
 

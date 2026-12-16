@@ -9,7 +9,7 @@
 </style>
 <header><div class="wrap"><div class="row"><h1>SpMV 参考内核 · 十次 PR 演练</h1><span class="badge">本地模拟　/　非 GitHub 审批记录</span></div>
 <p>基于 HPCG 114602d　 ·　 8 次本地合入，2 次关闭　 ·　 提案、复测与合入均在本机完成</p></div></header>
-<main class="wrap"><div class="row line"><span><strong>先看 P01 和 P04</strong>，两份测试均漏掉了人为引入的错误。P10 汇总最后的复测。</span><span><a href="../upstream/hpcg-spmv-test.patch">最终补丁</a>　<a href="../upstream/PR.md">复测说明</a></span></div>
+<main class="wrap"><div class="row line"><span><strong>先看 P01 和 P04</strong>，两份测试均漏掉了人为引入的错误。P10 汇总最后的复测。</span><span><a href="https://github.com/hpcg-benchmark/hpcg/pull/87" rel="noreferrer" target="_blank">上游 PR #87</a>　<a href="../upstream/hpcg-spmv-test.patch">最终补丁</a>　<a href="../upstream/PR.md">复测说明</a></span></div>
 <div class="grid"><aside><div class="row"><strong>候选分支</strong><select id="filter" aria-label="按处理方式筛选"><option value="all">全部 10 次</option><option value="yes">本地合入 8 次</option><option value="no">关闭 2 次</option></select></div><div id="items"></div></aside>
 <article><div id="summary"></div><div id="tabs" class="tabs"></div><section id="view" aria-live="polite"></section></article></div>
 <footer>每次演练使用独立分支和真实 Git 差异。审查与测试由 Codex 完成，没有外部审阅人。P07 和 P10 的逐档结果以绝对路径复测日志为准。<br>证据归档包含 10 条候选分支和一条集成分支。在资料仓库运行 <code>python pr-lab/verify.py</code> 可以重放核对。</footer>
