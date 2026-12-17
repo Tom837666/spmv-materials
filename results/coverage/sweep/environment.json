@@ -1,0 +1,27 @@
+{
+  "core_revision": "2879ce72d3466de75c8d1d34843151e174e59175",
+  "sources": {
+    "src/matrix.hpp": "015195e0b0c900d591d41893a6480a246b6c13afea3139470755c158e7bfb86b",
+    "src/kernels.hpp": "58d8e672d97950bb6f2c616ce45eaa7867293c7e5eab78bbeddb93142a466bb3",
+    "src/split_rows.hpp": "f041a9bfae6875b1978822e9fbffd1df987daa69be64773fbed596989e3e17c8",
+    "experiments/matrix_bench.cpp": "1c853ca41e219a48d6bc9a33d7cfa28244becb38279daa63dbc7c9dad3e0940c",
+    "experiments/benchmark_matrix.py": "cdcf5169256d17c7ac1f95e0e2c43ce78ac01865d890aa0c9d2093e20a89a121"
+  },
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+  "logical": 12,
+  "python": "3.13.9",
+  "generator": "c68fd42df0a13c19c693101e6b6b70b840b2b7b3a05c4eae952e4d7739b81854",
+  "omp": {},
+  "compiler": "g++ (Rev7, Built by MSYS2 project) 16.2.0",
+  "flags": [
+    "-std=c++17",
+    "-O3",
+    "-march=native",
+    "-fopenmp",
+    "-Isrc",
+    "-static"
+  ],
+  "started": "2026-12-17T15:17:08.840415+08:00",
+  "finished": "2026-12-17T15:18:37.355875+08:00"
+}

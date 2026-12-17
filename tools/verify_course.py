@@ -12,6 +12,10 @@ import verify_extensions as ext
 import verify_submission as base
 import report_metrics
 import panel_count
+import coverage
+import reuse_tables
+import boundary_inputs
+import sweep_plot
 
 ROOT = Path(__file__).resolve().parents[1]
 R = ROOT/"results"
@@ -32,9 +36,23 @@ def check_core(path, gitinfo):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=path, encoding="utf-8").strip()
 
-    require(git("rev-parse", "HEAD") == PUBLIC, "expected course/spmv at "+PUBLIC)
+    head = git("rev-parse", "HEAD")
+    require(head in (PUBLIC, reuse_tables.STUDY), "expected the registered report or study revision")
     require(git("rev-parse", "HEAD:src") == base.SOURCE_TREE, "reference tree")
-    require(not git("status", "--porcelain", "--", "course-spmv", "src"), "uncommitted changes")
+    require(not git("status", "--porcelain", "--untracked-files=all", "--", "course-spmv", "src"),
+            "uncommitted changes")
+    if head == reuse_tables.STUDY:
+        require(git("merge-base", PUBLIC, head) == PUBLIC, "report is not an ancestor of study")
+        changed = set(git("diff", "--name-only", PUBLIC, head).splitlines())
+        docs = {"README.md", "COURSE.md", "course-spmv/README.md", "course-spmv/preflight.py"}
+        study = {"course-spmv/studies/reuse/" + name for name in
+                 ("README.md", "bench.cpp", "experiment.hpp", "team.hpp", "analyze.py",
+                  "study.py", "test_study.py")}
+        require(changed == docs | study, "unexpected change outside the designated extension")
+        reuse_tables.metadata(path)
+        print("PASS  study descends from report, unchanged primary experiment and pinned study sources")
+    else:
+        print("NOTE  report-only checkout. New experiment source hashes need " + reuse_tables.STUDY)
     require(git("show", "-s", "--format=%P", PUBLIC).split() == [base.OFFLINE, DEV], "course parents")
     for pr in gitinfo["pulls"]:
         rev = pr["merge_commit_sha"]
@@ -100,15 +118,28 @@ def check_release(core=None):
     print("PASS  9 runs, 2745 configurations, 54900 timings, 315 calibration pairs and 65 contrasts")
     report_metrics.check_metrics()
     panel_count.report()
+    coverage.verify()
+    reuse_tables.verify()
+    boundary_inputs.verify(core=core)
+    sweep_plot.verify()
     if core:
         check_core(core, ledger)
-    if (ROOT/"SHA256SUMS").exists():
-        lines = (ROOT/"SHA256SUMS").read_text(encoding="utf-8").splitlines()
-        for line in lines:
-            digest, rel = line.split("  ", 1)
-            path = (ROOT/rel).resolve()
-            require(ROOT in path.parents and path.is_file() and sha(path) == digest, "hash of "+rel)
-        print("PASS ", len(lines), "published file digests")
+    lines = (ROOT/"SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    listed = set()
+    for line in lines:
+        digest, rel = line.split("  ", 1)
+        path = (ROOT/rel).resolve()
+        require(ROOT in path.parents and path.is_file() and sha(path) == digest, "hash of "+rel)
+        require(rel not in listed, "duplicate digest "+rel)
+        listed.add(rel)
+    required = {"report/SpMV-19.pdf", "report/SpMV-19.docx", "results/nine-runs.csv",
+                "tools/verify_course.py", "tools/chart.py", "tools/coverage.py",
+                "tools/reuse_tables.py", "tools/boundary_inputs.py", "tools/sweep_plot.py"}
+    for folder in (R/"coverage", R/"reuse"):
+        required.update(p.relative_to(ROOT).as_posix() for p in folder.rglob("*")
+                        if p.is_file() and p.suffix in {".csv", ".json", ".txt", ".svg"})
+    require(required <= listed, "missing digests " + str(sorted(required - listed)))
+    print("PASS ", len(lines), "published file digests")
     check_sparse_pr()
 
 

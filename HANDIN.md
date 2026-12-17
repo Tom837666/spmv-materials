@@ -15,6 +15,15 @@ python tools/verify_course.py --core ../hpcg-course
 
 核验只用 Python 标准库和 Git。省略 --core 可以仅检查资料仓库。核验会重算 9 轮 54,900 个计时样本、315 组校准和扩展实验，另行复核第 4.8 节的两批 768 对计时，并比对文件哈希。加上 --core 还会确认原版 src、输入 SHA-256、6 条合并提交与课程代码。新实验请另写目录，不覆盖归档。
 
+| 数据集 | Git 版本 | 作用与边界 |
+|---|---|---|
+| [主报告](report/SpMV-19.pdf)及[九轮数据](results/nine-runs.csv) | 第九轮 [070318d](https://github.com/Tom837666/hpcg/commit/070318d253d137bb5b9bb5247ebf8e3c31aa50e8) | 同线程、同输入、同轮次的算子比较。预处理单独报告 |
+| [全量分布与一次干净克隆复测](results/coverage) | 070318d | 按 60 个组合复核收益。另测 6,100 条，未并进原九轮 |
+| [已知复用次数的建表实验](results/reuse) | [2879ce7](https://github.com/Tom837666/hpcg/commit/2879ce72d3466de75c8d1d34843151e174e59175) | 三批各 6,450 段，计入建表。候选规则在独立程序内比较 |
+| [失衡比与行长对照](results/coverage/sweep) | 2879ce7 原有自选矩阵程序 | 69 份生成输入，7,776 条计时。切换点附近单独验证 |
+
+完整分支保留 070318d 的两个父提交，随后增加环境检查和独立建表实验。核验脚本只接受表中两个登记版本。使用 070318d 时可以核对主报告的完整代码与所有归档数据。使用 2879ce7 还会比对新实验源码的 SHA-256 和相对原版的变更文件集合。
+
 ## 2　运行课程代码
 
 先把支持 OpenMP 的 g++、Python 3.9+ 和 Git 加到 PATH。需要支持 AVX2 与 FMA 的 x86-64 CPU。测试环境为 6 核 12 线程、16 GiB、Windows 10 19045、MSYS2 UCRT64 GCC 16.2.0、Python 3.13.9。Linux 可将 python 改为 python3。
@@ -22,12 +31,13 @@ python tools/verify_course.py --core ../hpcg-course
 ~~~sh
 cd ../hpcg-course
 git rev-parse HEAD
+python course-spmv/preflight.py
 python course-spmv/run.py --quick --hpcg
 python course-spmv/check.py
 python course-spmv/run.py --hpcg
 ~~~
 
-- 预期版本为 [070318d](https://github.com/Tom837666/hpcg/commit/070318d253d137bb5b9bb5247ebf8e3c31aa50e8)。快速计时覆盖 102 个配置和 306 个样本，适合检查安装与正确性。
+- 当前课程分支的预期版本为 2879ce7。preflight.py 检查指令集、线程数、上游源码和矩阵哈希。若单独检出原报告版本 070318d，跳过这条新增命令。快速计时覆盖 102 个配置和 306 个样本。
 - check.py 已含快速计时，并检查 60 个执行计划、两份真实矩阵、128 组对称输入、3,690 组拆行计算、局部性与 18 项 Python 测试。若时间有限，可直接运行该命令，略过单独快测。
 - 正式实验按 1、2、4、6、12 线程依次执行。每配置先预热 3 次并逐行核验，再计时 20 组，每组连算 3 次。305 个配置应生成 6,100 条计时及 35 组校准。结果在 course-spmv/runs 下的独立目录。请保持机器空闲，避免同一时间启动多个计时进程。
 - 原始输入和源文件已随仓库提供，无需运行时联网。HPCG 只在 64³ 网格参与对照。改动根目录 src 后，脚本会拒绝对照。自适应计划仅在矩阵结构、数值、线程数不变时复用。
@@ -60,3 +70,16 @@ SciPy 从原始 Matrix Market 文件重新构造 CSR，用同一个确定性向�
 | 正确性和 AI 使用 | [项目日志](LOG.md) · [上游记录](upstream/SUBMISSION.md) | [复测说明](results/release/README.md) · [开发分支 PR](results/extensions/pull_requests.csv) |
 
 七轮归档仍可用 python tools/verify_submission.py 检查。它和旧演示工具固定使用历史版本，当前正式核验入口是 tools/verify_course.py。
+
+## 5　复跑独立扩展
+
+在当前核心仓库根目录执行前两条命令可测试统计与测量路径。第三条重算归档首批，后两批分别将路径换为 results/reuse/repeat2 和 results/reuse/repeat3。第四条生成一套全新测量。未指定 --cpus 时使用系统调度。选择绑核时先查本机拓扑，详见[完整实验协议](https://github.com/Tom837666/hpcg/tree/course/spmv/course-spmv/studies/reuse)。
+
+~~~sh
+python course-spmv/studies/reuse/test_study.py
+python course-spmv/studies/reuse/study.py --quick
+python course-spmv/studies/reuse/study.py --verify ../spmv-materials/results/reuse
+python course-spmv/studies/reuse/study.py --full
+~~~
+
+在资料仓库中，python tools/coverage.py 单独重建覆盖表并与存档对照。python tools/reuse_tables.py 通过另一套程序核对三批共 387 个配对结果及 33 行汇总。python tools/boundary_inputs.py --regenerate-inputs 在内存中重新生成全部 69 个受控输入，逐个比对归档摘要。python tools/test_evidence.py 可检验异常计时和统计错误能否被识别。以上检查均不修改归档，不需要另装数值或绘图库。

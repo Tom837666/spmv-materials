@@ -4,6 +4,16 @@
 
 同一个稀疏矩阵反复乘以向量时，选择什么样的 CPU 内核更合适？本项目在 i5-12400 上比较 OpenMP 线程分区、行内 AVX2 与跨行复用，以相同输入和线程数下的等行标量方法为基线。报告按课程模板编写，公开版省略个人身份信息。
 
+## 从三个问题读结果
+
+| 想核对什么 | 简要结论 | 证据 |
+|---|---|---|
+| 优化能覆盖多少输入 | 六线程下 12 个输入中 8 个中位数超过 1，5 个九轮都更快。等权几何平均为 1.260×，去掉网格后为 1.102× | [12 个输入与 5 档线程](results/coverage) |
+| 门槛 1.15 和 16 怎么看 | 另用 69 个受控矩阵补测。失衡比 1.15 附近没有明显跳变，行长 15 也可能从 AVX2 获益 | [阈值两侧的测量](results/coverage/sweep) |
+| 只算一次值得扫描吗 | 六线程网格跳过全扫时，相对原策略为 1.726×，相对等行标量为 0.984×。是否值得扫描也取决于后续复用次数 | [计入建表的三批独立实验](results/reuse) |
+
+主报告保留九轮口径，最后一轮来自 [070318d](https://github.com/Tom837666/hpcg/commit/070318d253d137bb5b9bb5247ebf8e3c31aa50e8)。后续[环境检查与独立实验](https://github.com/Tom837666/hpcg/tree/2879ce72d3466de75c8d1d34843151e174e59175/course-spmv/studies/reuse)保留原内核，另行保存数据。[按页查报告、代码与原始记录](HANDIN.md)。
+
 ## 六线程的主要结果
 
 每轮先求 20 个单次平均耗时的中位数，再计算同轮基线与自适应内核的时间之比。表中的区间是九轮比值的第 25 至第 75 百分位数。公开复测列只取课程分支 [070318d](https://github.com/Tom837666/hpcg/commit/070318d253d137bb5b9bb5247ebf8e3c31aa50e8) 的干净副本。
@@ -20,6 +30,8 @@
 - **长行与稀疏度**。行长集中时，平均每行 4、12、24 项的九轮中位加速比分别为 1.413×、1.285×、1.188×。还单独检验了极端长行的拆分与列访问顺序。
 - 本实验只对比单个 SpMV 算子。HPCG 源码保持原样。有效带宽是按逻辑字节折算的算法指标，物理内存流量未直接测量。
 
+![九轮测量中各矩阵相对等行标量的加速比与实际执行路径](results/coverage/coverage.svg)
+
 ## 从数据复核结论
 
 在本仓库根目录用 Python 3.9 或更高版本执行以下命令。只读检查可离线运行，核验 9 轮、2,745 个配置、54,900 条计时、315 组校准、60 份执行计划，以及拆行、列置换和通用矩阵的结果。
@@ -27,6 +39,8 @@
 ~~~sh
 python tools/verify_course.py
 ~~~
+
+另行检查 6,100 条同机复测、7,776 条阈值补测和 19,350 段建表实验计时。每个实验使用自己的基线与统计口径。若本地还保留完整的核心分支，在上面命令后加 --core ../hpcg-course 可把数据与源码、输入和 Git 历史一起核验。
 
 | 核查问题 | 证据 |
 |---|---|
@@ -40,7 +54,7 @@ python tools/verify_course.py
 
 1. 上游是 [hpcg-benchmark/hpcg](https://github.com/hpcg-benchmark/hpcg)。对照版本固定为 114602d，保留 [上游许可](https://github.com/hpcg-benchmark/hpcg/blob/114602d458d1034faa52b71e4c15aba9b3a17698/LICENSE)。
 2. 核心仓库是 [Tom837666/hpcg 的 course/spmv 分支](https://github.com/Tom837666/hpcg/tree/course/spmv)。代码在 [course-spmv](https://github.com/Tom837666/hpcg/tree/course/spmv/course-spmv) 中。分支包含开发仓库的全部合并节点与离线复现历史。仓库默认的 master 保留上游原版。
-3. 本资料仓库保存匿名报告、原始数据、来源、版本和实验日志。开发期 [spmv-core](https://github.com/Tom837666/spmv-core) 另行保留 [6 条内部合并记录](https://github.com/Tom837666/spmv-core/pulls?q=is%3Apr+is%3Amerged)，可沿课程分支的第二个父提交追溯。
+3. 本资料仓库保存匿名报告、原始数据、来源、版本和实验日志。开发期 [spmv-core](https://github.com/Tom837666/spmv-core) 另行保留 [6 条内部合并记录](https://github.com/Tom837666/spmv-core/pulls?q=is%3Apr+is%3Amerged)，可沿合并提交 070318d 的第二个父提交追溯。
 
 ## 上游贡献
 

@@ -1,0 +1,43 @@
+{
+  "mode": "full",
+  "threads": 6,
+  "cpus": "0,2,4,6,8,10",
+  "input_sha256": {
+    "mac_econ_fwd500": "af42fcc1e72ef6c470ed247358cd7dd19dcf4d3e05acd354087717b66abc1684",
+    "email-EuAll": "45b93a767f37105dee48d6ba0689a27b34458139239d1a309d4f5cc1e0834344"
+  },
+  "source_sha256": {
+    "studies/reuse/bench.cpp": "c6207d6a063885d9a8ee11a162703dc7ce16ecf237fee778fa386783368d53ef",
+    "studies/reuse/experiment.hpp": "36e76d128dd7b2042978e7cf5f16008a9cad5416f3d153fed28563872b4887dd",
+    "studies/reuse/team.hpp": "7afb1c972d57da2fe655a564f9717e449613bd957d66cd5320a3559ff683f408",
+    "studies/reuse/study.py": "54aabec4aeaf9e604c9e45c2d1e652f958c222418803bdac31578208711ff9bf",
+    "studies/reuse/analyze.py": "94dd8ee92a15aed3b67d79cbbcc564972501dd26c540b25ae02864b6f700dd76",
+    "src/kernels.hpp": "58d8e672d97950bb6f2c616ce45eaa7867293c7e5eab78bbeddb93142a466bb3",
+    "src/matrix.hpp": "015195e0b0c900d591d41893a6480a246b6c13afea3139470755c158e7bfb86b"
+  },
+  "core_revision": "2879ce72d3466de75c8d1d34843151e174e59175",
+  "modified": false,
+  "compiler": "g++ (Rev7, Built by MSYS2 project) 16.2.0",
+  "flags": [
+    "-O3",
+    "-std=c++17",
+    "-march=native",
+    "-fopenmp",
+    "-Isrc",
+    "-static"
+  ],
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+  "logical_cpus": 12,
+  "python": "3.13.9",
+  "warmups": 3,
+  "trials": 10,
+  "calls": [
+    1,
+    10,
+    50
+  ],
+  "omp": {},
+  "started": "2026-12-17T15:08:34.938700+08:00",
+  "finished": "2026-12-17T15:14:05.317550+08:00"
+}
