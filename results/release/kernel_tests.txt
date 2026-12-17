@@ -1,0 +1,1 @@
+PASS: 35 matrices x 3 thread counts x 5 kernels = 525 comparisons

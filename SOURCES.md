@@ -4,7 +4,7 @@
 
 ## 本次归档
 
-两份原始 .mtx 在[私有核心仓库的 inputs](https://github.com/Tom837666/spmv-core/tree/course/hpcg/course-spmv/inputs) 中逐字节保留。course/hpcg 分支通过 Git 文件属性禁止对 .mtx 转换换行。克隆后，在分支根目录运行 python course-spmv/scripts/fetch_matrices.py course-spmv/inputs --verify-only 即可离线核对。以下下载步骤适用于从原始出处独立获取文件的情况。
+两份原始 .mtx 在[公开课程分支的 inputs](https://github.com/Tom837666/hpcg/tree/course/spmv/course-spmv/inputs) 中逐字节保留。course/spmv 分支通过 Git 文件属性禁止对 .mtx 转换换行。克隆后，在分支根目录运行 python course-spmv/scripts/fetch_matrices.py course-spmv/inputs --verify-only 即可离线核对。以下下载步骤适用于从原始出处独立获取文件的情况。
 
 ## 获取与校验
 
@@ -55,5 +55,5 @@ fe5fff38616d06744afb1c49ab1600aacf6a0160afb3960c30fb335750d42ec8  email-EuAll.ta
 ## 源码、模型和生成输入
 
 - [HPCG 114602d](https://github.com/hpcg-benchmark/hpcg/tree/114602d458d1034faa52b71e4c15aba9b3a17698) 保留 [BSD-3-Clause 许可和原署名](https://github.com/hpcg-benchmark/hpcg/blob/114602d458d1034faa52b71e4c15aba9b3a17698/LICENSE)。实验固定原版 src 树 86497367f54e6eea035d03179882dac56b741837。公开测试及其构建文件独立增加，未改动计时内核。
-- 9 个合成矩阵和 64³ 网格由 [matrix.hpp](https://github.com/Tom837666/spmv-core/blob/course/hpcg/course-spmv/src/matrix.hpp) 在内存生成。行长顺序、列位置、数值的 mt19937 种子依次为 20261216、20261217、20261218。网格按三个坐标确定有效邻居，中心系数 26，邻居系数 −1。详见[实验方法](https://github.com/Tom837666/spmv-core/blob/course/hpcg/course-spmv/README.md)。
-- 性能建模参考 Samuel Williams、Andrew Waterman 与 David Patterson，2009，[Roofline: An Insightful Visual Performance Model for Multicore Architectures](https://doi.org/10.1145/1498765.1498785)。实测校准与计算口径见[校准程序](https://github.com/Tom837666/spmv-core/blob/course/hpcg/course-spmv/src/calibrate.cpp)。报告中的带宽按逻辑字节计算。
+- 9 个合成矩阵和 64³ 网格由 [matrix.hpp](https://github.com/Tom837666/hpcg/blob/course/spmv/course-spmv/src/matrix.hpp) 在内存生成。行长顺序、列位置、数值的 mt19937 种子依次为 20261216、20261217、20261218。网格按三个坐标确定有效邻居，中心系数 26，邻居系数 −1。详见[实验方法](https://github.com/Tom837666/hpcg/blob/course/spmv/course-spmv/README.md)。
+- 性能建模参考 Samuel Williams、Andrew Waterman 与 David Patterson，2009，[Roofline: An Insightful Visual Performance Model for Multicore Architectures](https://doi.org/10.1145/1498765.1498785)。实测校准与计算口径见[校准程序](https://github.com/Tom837666/hpcg/blob/course/spmv/course-spmv/src/calibrate.cpp)。报告中的带宽按逻辑字节计算。

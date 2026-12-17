@@ -1,0 +1,7 @@
+﻿number,title,branch,head,merge,at,href
+1,查看分区与向量化覆盖,feat/inspect-spmv-plans,0d5ea0b8fcf4bb2424d167fb552f33f778b79338,9d095acbceef4db108e3a57bb3ec2e64bd5a9886,2026-12-17 09:51:54,https://github.com/Tom837666/spmv-core/pull/1
+2,读入下三角对称矩阵,feat/symmetric-matrix-market,17b2f508aaf784d7ead0bc171b256611e117b334,0c7d852951c4bbeeac177fba88e8a27ac7853a48,2026-12-17 10:12:12,https://github.com/Tom837666/spmv-core/pull/2
+3,并行拆分超长行,feat/split-long-rows,a86b4f16dd04e3258f3a49b38bc75281ec2c9486,8141202db0bf8e5c12fc6582d05a467fa5702ae1,2026-12-17 10:32:14,https://github.com/Tom837666/spmv-core/pull/3
+4,校验每条实验记录,fix/check-all-benchmark-samples,0ce97e0609951b9948c8bea8a7a0d3ae8f164d8b,5cc2bdcaf666af1772d97fc430a0854d2b85bc41,2026-12-17 10:52:40,https://github.com/Tom837666/spmv-core/pull/4
+5,计算自选矩阵与向量,feat/benchmark-local-matrices,18370c043813acffcf863184042c5bfe02393436,ea233ded9f12372b5309ac322907f11e5991b95b,2026-12-17 11:13:16,https://github.com/Tom837666/spmv-core/pull/5
+6,对照两种向量访问顺序,feat/controlled-column-locality,fbc2d1596ed516f48bc54f92adbc4c35d9c8b273,e856eb673eda89997600487bc6ab9f0e1787f5ea,2026-12-17 11:33:40,https://github.com/Tom837666/spmv-core/pull/6

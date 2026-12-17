@@ -5,3 +5,4 @@
 *.png binary
 *.patch -text
 *.cmd text eol=crlf
+*.docx binary

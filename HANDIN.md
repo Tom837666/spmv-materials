@@ -1,75 +1,61 @@
-# SpMV 单人课设提交清单
+# 复现与核验
 
-[项目报告 PDF](SpMV项目报告.pdf) · [答辩 PPT](SpMV答辩.pptx) · [放映 PDF](SpMV答辩放映版.pdf) · [两页手卡](答辩手卡.pdf) · [实验日志与工具说明](LOG.md)
+[返回概要](README.md) · [八页公开报告](report/SpMV-19.pdf) · [上游](https://github.com/hpcg-benchmark/hpcg) · [核心分支](https://github.com/Tom837666/hpcg/tree/course/spmv) · [上游测试 PR](https://github.com/hpcg-benchmark/hpcg/pull/87)
 
-## 可用于课程平台的项目说明
+## 1　获取两个项目仓库
 
-> **多核 CPU 上的稀疏矩阵向量乘法优化（SpMV / CSR，单人）**
->
-> 本项目在同一台多核 CPU 上比较按行分配、按非零元分区、行内 AVX2 与跨行复用。实验含 12 种输入、5 档线程，记录预处理时间、热态内核耗时、误差与带宽，并用实测校准建立 Roofline 模型。主测六线程下，27 点模板相对等行标量加速 3.63 倍，相对 HPCG 参考算子加速 3.39 倍。计入建表后预计第 4 次开始获益。邮件图加速 1.72 倍，宏观经济矩阵未显示稳定收益。
->
-> - [私有核心代码与离线复现分支](https://github.com/Tom837666/spmv-core/tree/course/hpcg)
-> - [私有资料仓库](https://github.com/Tom837666/spmv-materials) · [项目报告](https://github.com/Tom837666/spmv-materials/blob/main/SpMV项目报告.pdf) · [答辩幻灯片](https://github.com/Tom837666/spmv-materials/blob/main/SpMV答辩.pptx)
-> - [原始实验数据](https://github.com/Tom837666/spmv-materials/tree/main/results) · [输入来源、版本与许可](https://github.com/Tom837666/spmv-materials/blob/main/SOURCES.md)
-> - [公开 HPCG fork](https://github.com/Tom837666/hpcg) · [上游 PR #87](https://github.com/hpcg-benchmark/hpcg/pull/87) · [试合并复测留言](https://github.com/hpcg-benchmark/hpcg/pull/87#issuecomment-7761917953)
->
-> 公开 PR 增加单进程 SpMV 参考算子的回归测试。课程优化与测量数据保存在私有仓库。代码、测试和文稿使用 Codex 生成并核验，分工与复测记录见[实验日志](https://github.com/Tom837666/spmv-materials/blob/main/LOG.md)。
-
-## 按第 8 讲第 67–70 页验收
-
-| 评分项 | 核对重点 | 直接证据 |
-|---|---|---|
-| 优化效果 35% | 同轮、同输入、同精度、同线程对照。比较单项优化和最终组合，计入建表成本 | [报告](SpMV项目报告.pdf)第 4–7、9 页 · [主测逐次计时](results/main/raw.csv) · [复测](results/repeat/summary.csv) · [五轮补测](results/replication/README.md) |
-| 代码质量与可复现 30% | 读取和校验 CSR，OpenMP 分区，AVX2 路径，525 组正确性核验，离线构建 | [运行说明](https://github.com/Tom837666/spmv-core/blob/course/hpcg/COURSE.md) · [核心实现](https://github.com/Tom837666/spmv-core/blob/course/hpcg/course-spmv/src/kernels.hpp) · [测试](https://github.com/Tom837666/spmv-core/tree/course/hpcg/course-spmv/tests) · [档案核验](tools/verify_submission.py) |
-| 报告 25% | 背景、方法、对照、不同稀疏度的带宽与 Roofline、局限和失败样本 | [九页 PDF](SpMV项目报告.pdf)第 1–3 页原理，第 5 页回本，第 6 页带宽，第 7–9 页波动、复现和路径统计 |
-| 提交规范 10% | Git 历史、输入出处和许可、公开 fork、真实上游 PR | [核心提交历史](https://github.com/Tom837666/spmv-core/commits/course/hpcg/) · [资料提交历史](https://github.com/Tom837666/spmv-materials/commits/main/) · [输入清单](SOURCES.md) · [PR 证据](upstream/SUBMISSION.md) |
-| 上游合并另加 10% | 仅在官方实际合并后，附 PR 链接和真实 review 记录 | [实时状态与审查](https://github.com/hpcg-benchmark/hpcg/pull/87) · [公开差异](https://github.com/hpcg-benchmark/hpcg/pull/87/files) |
-
-**仓库与审查记录**
-
-GitHub 上的真实 fork 是公开的 Tom837666/hpcg。私有核心仓库的 course/hpcg 分支保留上游与独立工程的 Git 历史，GitHub 将该私有仓库列为独立仓库。请向教师说明分开存放的原因，并确认第 69 页的要求能否这样满足。公开 PR 只含两个测试文件。第 68 页的加分以实际合并和审查为准，本地 10 次演练、作者留言和 GitHub 临时试合并都不算上游审查或合并。
-
-## 现场演示
-
-- **先看结果**。在电脑中打开本仓库根目录的 [index.html](index.html)。GitHub 文件页显示网页源码，请在本地打开。先看 27 点网格第 3 次和第 4 次调用的总耗时，再换到邮件图展示重新分区，最后看经济矩阵反例。投影用 [放映版 PDF](SpMV答辩放映版.pdf)，按 [逐页讲稿](DEFENSE.md) 练习。
-- **现场编译**。本机双击“现场演示.cmd”，或在资料仓库运行 python tools/demo.py。核对旧档案后，它在临时目录编译核心仓库的 1fa1c11 版本。预计得到 60 个一致的计划、525 组内核核验、102 个配置和 306 条快测计时。若时间紧，核心仓库 main 中的 demo.cmd 只跑自写方案，得到 100 个配置和 300 条计时。
-- **可选的完整运行**。在资料仓库运行 python tools/demo.py --full。输出写入 demo-runs 下的新目录，不会覆盖原始数据。加 --lab 可以另外验证十次本地提案的补丁、哈希和合入关系。演示环境须具备下面列出的编译条件。
-
-## 从空目录复现
-
-先让评阅账号获得两个私有仓库的访问权限。需要 Git、Python 3.9 及以上、支持 OpenMP 的 GCC C++17 编译器和带 AVX2、FMA 的 x86-64 CPU。建议用 6 核 12 线程或更高配置。在 Windows 中确认 git、python 和 g++ 位于 PATH。Linux 可把 python 换成 python3。以下命令假设两个仓库放在同一父目录下，首次克隆需联网。
+请显式选取 course/spmv 分支。默认 master 保存原始 HPCG。使用完整 Git 克隆可以核对课程分支与六次内部合并的父子关系。
 
 ~~~sh
-git clone --branch course/hpcg --single-branch https://github.com/Tom837666/spmv-core.git spmv-core
-git clone --branch main --single-branch https://github.com/Tom837666/spmv-materials.git spmv-materials
+git clone --single-branch -b course/spmv https://github.com/Tom837666/hpcg.git hpcg-course
+git clone --single-branch -b main https://github.com/Tom837666/spmv-materials.git spmv-materials
 cd spmv-materials
-python tools/verify_submission.py
-python tools/build_view.py --check
-python tools/demo.py --lab
+python tools/verify_course.py --core ../hpcg-course
 ~~~
 
-克隆完成后，上述 Python 命令可以离线运行。若只想读资料和核验 CSV，前两条 Python 命令仅需标准库。若要查看每一步的编译输出并重做正式实验，可在核心仓库单独运行以下命令。
+核验只用 Python 标准库和 Git。省略 --core 可以仅检查资料仓库。核验会重算 9 轮 54,900 个计时样本、315 组校准和扩展实验，并比对文件哈希。加上 --core 还会确认原版 src、输入 SHA-256、6 条合并提交与课程代码。新实验请另写目录，不覆盖归档。
+
+## 2　运行课程代码
+
+先把支持 OpenMP 的 g++、Python 3.9+ 和 Git 加到 PATH。需要支持 AVX2 与 FMA 的 x86-64 CPU。测试环境为 6 核 12 线程、16 GiB、Windows 10 19045、MSYS2 UCRT64 GCC 16.2.0、Python 3.13.9。Linux 可将 python 改为 python3。
 
 ~~~sh
-cd ../spmv-core
-python course-spmv/run.py --quick
-python course-spmv/explain.py
+cd ../hpcg-course
+git rev-parse HEAD
+python course-spmv/run.py --quick --hpcg
+python course-spmv/check.py
 python course-spmv/run.py --hpcg
 ~~~
 
-| 阶段 | 预期输出 |
-|---|---|
-| 历史档案 | 7 轮、2,135 次配置汇总、42,700 条计时、245 组校准、60 个执行计划 |
-| 快测 | 525 组核验，100 个配置，300 条计时。附加 --hpcg 则为 102 个配置和 306 条计时 |
-| 计划检查 | 12 个输入 × 5 档线程。六线程网格中 245,756 行走跨行计算 |
-| 正式测量 | 两份真实输入的 SHA-256 通过校验，305 个配置，6,100 条计时。运行环境和原始记录写入新目录 |
-| 本地演练回放 | 10 个本地提案，8 个合入、2 个关闭，最终 Git 树以 da19aa5 开头 |
+- 预期版本为 [070318d](https://github.com/Tom837666/hpcg/commit/070318d253d137bb5b9bb5247ebf8e3c31aa50e8)。快速计时覆盖 102 个配置和 306 个样本，适合检查安装与正确性。
+- check.py 已含快速计时，并检查 60 个执行计划、两份真实矩阵、128 组对称输入、3,690 组拆行计算、局部性与 18 项 Python 测试。若时间有限，可直接运行该命令，略过单独快测。
+- 正式实验按 1、2、4、6、12 线程依次执行。每配置先预热 3 次并逐行核验，再计时 20 组，每组连算 3 次。305 个配置应生成 6,100 条计时及 35 组校准。结果在 course-spmv/runs 下的独立目录。请保持机器空闲，避免同一时间启动多个计时进程。
+- 原始输入和源文件已随仓库提供，无需运行时联网。HPCG 只在 64³ 网格参与对照。改动根目录 src 后，脚本会拒绝对照。自适应计划仅在矩阵结构、数值、线程数不变时复用。
+- 正式结果的绝对值受频率、调度和缓存状态影响。复跑应核对输入、结构、精度与趋势，逐点完全相同的耗时不作为判断依据。
 
-新机器上请检查输入、内核结果、配置数和计时方法。不同机器或不同轮次没有固定的目标毫秒数。只在同一轮内做加速比，避免混合快测和正式测量。
+## 3　独立核对两份真实矩阵
 
-## 提交前个人核对
+以下是可选检查，需要已安装 NumPy 和 SciPy。其余归档核验不依赖这些库。
 
-- 按课程平台实际字段填写姓名、学号和班级，确认允许的工具使用及披露方式。仓库保留真实署名和实验来源。
-- 确认教师能访问两个私有链接，并认可公开测试 fork 与私有优化分支分开的安排。课件要求通过 Git 提交，未指定接收账号或平台入口。
-- 阅读核心实现并亲自演示。能解释行指针、四路向量、1.15 与 16 两个经验阈值、回本条件和失败样本，再按实际完成的工作说明个人贡献。
-- 交付时打开上游页面核对最新状态。未经上游实际合并，不申报合并加分。
+~~~sh
+cd ../spmv-materials
+python tools/check_scipy.py ../hpcg-course
+python tools/panel_count.py
+python tools/report_metrics.py
+python tools/aggregate_runs.py
+~~~
+
+SciPy 从原始 Matrix Market 文件重新构造 CSR，用同一个确定性向量计算，逐行对照自选输入实验保存的向量。图 4 的系数和列号访问次数来自对分区切点和边界的独立计数。两份派生 CSV 只有显式使用 --write 才会重建。
+
+## 4　定位证据
+
+| 报告位置 | 计算入口 | 数据 |
+|---|---|---|
+| 图 1 与方法 | [C++ 内核](https://github.com/Tom837666/hpcg/blob/course/spmv/course-spmv/src/kernels.hpp) | [分区信息](results/release/plan.csv) |
+| 表 1 与图 2 | [逐轮求比](tools/aggregate_runs.py) | [公开原始时间](results/release/raw.csv) · [九轮分位数](results/nine-runs.csv) |
+| 表 2 与图 3 | [核算消融与线程扩展](tools/report_metrics.py) | [540 行明细](results/report-metrics.csv) |
+| 表 3 与图 4 | [跨行访存估计](tools/panel_count.py) | [吞吐与有效带宽](results/release/summary.csv) · [校准原始值](results/release/calibration.csv) |
+| 表 4 与图 5 | [扩展实验核验](tools/verify_extensions.py) | [超长行](results/extensions/split-integration) · [局部性](results/extensions/locality) |
+| 正确性和 AI 使用 | [项目日志](LOG.md) · [上游记录](upstream/SUBMISSION.md) | [复测说明](results/release/README.md) · [开发分支 PR](results/extensions/pull_requests.csv) |
+
+七轮归档仍可用 python tools/verify_submission.py 检查。它和旧演示工具固定使用历史版本，当前正式核验入口是 tools/verify_course.py。

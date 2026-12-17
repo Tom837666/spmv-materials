@@ -1,0 +1,32 @@
+{
+  "compiler": "g++ (Rev7, Built by MSYS2 project) 16.2.0",
+  "flags": [
+    "-std=c++17",
+    "-O3",
+    "-march=native",
+    "-fopenmp",
+    "-Isrc",
+    "-static"
+  ],
+  "sources": {
+    "src/matrix.hpp": "015195e0b0c900d591d41893a6480a246b6c13afea3139470755c158e7bfb86b",
+    "src/kernels.hpp": "58d8e672d97950bb6f2c616ce45eaa7867293c7e5eab78bbeddb93142a466bb3",
+    "src/split_rows.hpp": "f041a9bfae6875b1978822e9fbffd1df987daa69be64773fbed596989e3e17c8",
+    "experiments/matrix_bench.cpp": "1c853ca41e219a48d6bc9a33d7cfa28244becb38279daa63dbc7c9dad3e0940c"
+  },
+  "started": "2026-12-17T10:53:54.918819+08:00",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+  "matrix_sha256": "af42fcc1e72ef6c470ed247358cd7dd19dcf4d3e05acd354087717b66abc1684",
+  "vector_sha256": null,
+  "vector_mode": "generated",
+  "threads": [
+    1,
+    2,
+    4,
+    6,
+    12
+  ],
+  "product_method": "adaptive",
+  "product_threads": 1
+}

@@ -1,0 +1,2 @@
+PASS: CSR validation, Matrix Market, 128 symmetric products, synthetic, stencil
+PASS: both SuiteSparse inputs

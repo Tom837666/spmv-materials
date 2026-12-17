@@ -1,0 +1,192 @@
+{
+  "as_of": "2026-12-17T04:38:48.888613+00:00",
+  "private": false,
+  "slug": "Tom837666/spmv-core",
+  "main": "e856eb673eda89997600487bc6ab9f0e1787f5ea",
+  "course_hpcg": "1fa1c11369265df70adebc51f00e50954a267f33",
+  "pulls": [
+    {
+      "number": 1,
+      "html_url": "https://github.com/Tom837666/spmv-core/pull/1",
+      "title": "为独立 SpMV 工程增加离线分区与 SIMD 行覆盖检查",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-17T01:51:54Z",
+      "merge_commit_sha": "9d095acbceef4db108e3a57bb3ec2e64bd5a9886",
+      "additions": 271,
+      "deletions": 0,
+      "changed_files": 4,
+      "base_ref": "main",
+      "head_ref": "feat/inspect-spmv-plans",
+      "base": "94c8eddc91e5afbd212970e44646230f50d1215f",
+      "head": "0d5ea0b8fcf4bb2424d167fb552f33f778b79338",
+      "parents": [
+        "94c8eddc91e5afbd212970e44646230f50d1215f",
+        "0d5ea0b8fcf4bb2424d167fb552f33f778b79338"
+      ],
+      "tree": "5cedb9cea368bf2b29ad766e7e7623e11c323d31",
+      "tested_tree": "5cedb9cea368bf2b29ad766e7e7623e11c323d31",
+      "files": [
+        "README.md",
+        "explain.py",
+        "src/plan_stats.cpp",
+        "tests/test_explain.py"
+      ],
+      "merged_by": "Tom837666"
+    },
+    {
+      "number": 2,
+      "html_url": "https://github.com/Tom837666/spmv-core/pull/2",
+      "title": "支持下三角对称矩阵输入，修正 Matrix Market 字段误读",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-17T02:12:12Z",
+      "merge_commit_sha": "0c7d852951c4bbeeac177fba88e8a27ac7853a48",
+      "additions": 146,
+      "deletions": 23,
+      "changed_files": 3,
+      "base_ref": "main",
+      "head_ref": "feat/symmetric-matrix-market",
+      "base": "9d095acbceef4db108e3a57bb3ec2e64bd5a9886",
+      "head": "17b2f508aaf784d7ead0bc171b256611e117b334",
+      "parents": [
+        "9d095acbceef4db108e3a57bb3ec2e64bd5a9886",
+        "17b2f508aaf784d7ead0bc171b256611e117b334"
+      ],
+      "tree": "4cc0d2ff9a69a01af4ef5a2ce90cce5f0493af23",
+      "tested_tree": "4cc0d2ff9a69a01af4ef5a2ce90cce5f0493af23",
+      "files": [
+        "MATRICES.md",
+        "src/matrix.hpp",
+        "tests/matrix_test.cpp"
+      ],
+      "merged_by": "Tom837666"
+    },
+    {
+      "number": 3,
+      "html_url": "https://github.com/Tom837666/spmv-core/pull/3",
+      "title": "让多个 OpenMP 线程分担同一超长行，增加受控性能对照",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-17T02:32:14Z",
+      "merge_commit_sha": "8141202db0bf8e5c12fc6582d05a467fa5702ae1",
+      "additions": 471,
+      "deletions": 0,
+      "changed_files": 6,
+      "base_ref": "main",
+      "head_ref": "feat/split-long-rows",
+      "base": "0c7d852951c4bbeeac177fba88e8a27ac7853a48",
+      "head": "a86b4f16dd04e3258f3a49b38bc75281ec2c9486",
+      "parents": [
+        "0c7d852951c4bbeeac177fba88e8a27ac7853a48",
+        "a86b4f16dd04e3258f3a49b38bc75281ec2c9486"
+      ],
+      "tree": "e846368f36d25afa273ad66ca8f519b6664552f5",
+      "tested_tree": "e846368f36d25afa273ad66ca8f519b6664552f5",
+      "files": [
+        "README.md",
+        "experiments/LONG_ROWS.md",
+        "experiments/long_rows.cpp",
+        "experiments/long_rows.py",
+        "src/split_rows.hpp",
+        "tests/split_rows_test.cpp"
+      ],
+      "merged_by": "Tom837666"
+    },
+    {
+      "number": 4,
+      "html_url": "https://github.com/Tom837666/spmv-core/pull/4",
+      "title": "逐条校验 SpMV 计时与校准数据，支持只读复核归档",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-17T02:52:40Z",
+      "merge_commit_sha": "5cc2bdcaf666af1772d97fc430a0854d2b85bc41",
+      "additions": 275,
+      "deletions": 39,
+      "changed_files": 3,
+      "base_ref": "main",
+      "head_ref": "fix/check-all-benchmark-samples",
+      "base": "8141202db0bf8e5c12fc6582d05a467fa5702ae1",
+      "head": "0ce97e0609951b9948c8bea8a7a0d3ae8f164d8b",
+      "parents": [
+        "8141202db0bf8e5c12fc6582d05a467fa5702ae1",
+        "0ce97e0609951b9948c8bea8a7a0d3ae8f164d8b"
+      ],
+      "tree": "71f64c3a32da8d191657f9679dcb14978e7a2937",
+      "tested_tree": "71f64c3a32da8d191657f9679dcb14978e7a2937",
+      "files": [
+        "README.md",
+        "scripts/summarize.py",
+        "tests/test_summary.py"
+      ],
+      "merged_by": "Tom837666"
+    },
+    {
+      "number": 5,
+      "html_url": "https://github.com/Tom837666/spmv-core/pull/5",
+      "title": "用自选 Matrix Market 矩阵和向量验证六种 SpMV 算法",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-17T03:13:16Z",
+      "merge_commit_sha": "ea233ded9f12372b5309ac322907f11e5991b95b",
+      "additions": 475,
+      "deletions": 0,
+      "changed_files": 7,
+      "base_ref": "main",
+      "head_ref": "feat/benchmark-local-matrices",
+      "base": "5cc2bdcaf666af1772d97fc430a0854d2b85bc41",
+      "head": "18370c043813acffcf863184042c5bfe02393436",
+      "parents": [
+        "5cc2bdcaf666af1772d97fc430a0854d2b85bc41",
+        "18370c043813acffcf863184042c5bfe02393436"
+      ],
+      "tree": "2740350473d6a9636dadc8788b06fd23c3c68953",
+      "tested_tree": "2740350473d6a9636dadc8788b06fd23c3c68953",
+      "files": [
+        "README.md",
+        "examples/three-x.txt",
+        "examples/three.mtx",
+        "experiments/MATRIX.md",
+        "experiments/benchmark_matrix.py",
+        "experiments/matrix_bench.cpp",
+        "tests/test_benchmark_matrix.py"
+      ],
+      "merged_by": "Tom837666"
+    },
+    {
+      "number": 6,
+      "html_url": "https://github.com/Tom837666/spmv-core/pull/6",
+      "title": "固定乘加操作数，测量列访问局部性对标量与 AVX2 的影响",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-17T03:33:40Z",
+      "merge_commit_sha": "e856eb673eda89997600487bc6ab9f0e1787f5ea",
+      "additions": 493,
+      "deletions": 0,
+      "changed_files": 7,
+      "base_ref": "main",
+      "head_ref": "feat/controlled-column-locality",
+      "base": "ea233ded9f12372b5309ac322907f11e5991b95b",
+      "head": "fbc2d1596ed516f48bc54f92adbc4c35d9c8b273",
+      "parents": [
+        "ea233ded9f12372b5309ac322907f11e5991b95b",
+        "fbc2d1596ed516f48bc54f92adbc4c35d9c8b273"
+      ],
+      "tree": "1b2069a92488b466bc8e2a13d481b08abf7b40f4",
+      "tested_tree": "1b2069a92488b466bc8e2a13d481b08abf7b40f4",
+      "files": [
+        "README.md",
+        "experiments/LOCALITY.md",
+        "experiments/locality.cpp",
+        "experiments/locality.py",
+        "src/locality.hpp",
+        "tests/locality_test.cpp",
+        "tests/test_locality.py"
+      ],
+      "merged_by": "Tom837666"
+    }
+  ],
+  "materials": "68dea86fc12309d2d0c74fda830e18fc070849ca",
+  "course_fork": "Tom837666/hpcg",
+  "course_spmv": "070318d253d137bb5b9bb5247ebf8e3c31aa50e8"
+}

@@ -1,0 +1,8 @@
+{
+  "rows": 206500,
+  "nnz": 1273389,
+  "scipy_max_abs": 0.0,
+  "checked_sha": "4e822d971f4e6fad26ce232f66182a7b9a2816c3f545db7a6808e5d3956cab6f",
+  "rtol": 1e-10,
+  "atol": 1e-10
+}
