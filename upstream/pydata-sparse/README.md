@@ -1,6 +1,6 @@
 # PyData/Sparse 的 CSR 单向量乘法
 
-[上游 PR #1071](https://github.com/pydata/sparse/pull/1071) · [三个文件的改动](https://github.com/pydata/sparse/pull/1071/files) · [提交时的计时汇总](initial/summary.csv) · [独立复测汇总](repeat/summary.csv) · [课程报告第 4.8 节](../../report/SpMV-19.pdf)
+[上游 PR #1071](https://github.com/pydata/sparse/pull/1071) · [三个文件的改动](https://github.com/pydata/sparse/pull/1071/files) · [提交时的计时汇总](initial/summary.csv) · [独立复测汇总](repeat/summary.csv) · [课程报告第 8 页，第 4.8 节与表 5](../../report/SpMV-19.pdf#page=8)
 
 这项贡献把课程中的 CSR 行点积用于 PyData/Sparse 的 Numba 后端。输入取自课程核心仓库的[原始矩阵](https://github.com/Tom837666/hpcg/blob/course/spmv/course-spmv/MATRICES.md)，向量沿用[同一生成公式](https://github.com/Tom837666/hpcg/blob/course/spmv/course-spmv/src/bench.cpp)。本页只比较该 Python 库的两个版本。课程 C++ 内核的九轮主实验见[独立汇总](../../results/nine-runs.csv)。
 
@@ -49,6 +49,15 @@
 两次完整运行中，7 个既有测试在预期失败与通过之间变化，均为 `test_reductions_float16` 的求和或均值。以 `-m xfail` 单独收集 156 个带标记用例，在导入测试后端后分别把 Python random、NumPy 旧式随机函数和 `sparse.numba_backend._utils.default_rng` 的状态固定到相同种子。种子 42 下两版均为 96 个预期失败、58 个标记后通过，种子 20261217 下均为 95 和 59。另有两个标记条件未生效的用例均通过。两种固定输入下，新旧版本按用例名逐项相同。[逐项记录](marked-tests.csv) 使用 pytest 符号，`x` 表示预期失败，`X` 表示标记后通过，`.` 表示正常通过。
 
 [额外的逐字节对照](equivalence.py)覆盖 19 组类型组合、4 组浮点抵消和 4 组空输入，每组检查向量、单列矩阵和转置乘法。81 次新旧结果的形状、类型和字节全部一致。另与 NumPy 稠密运算比较时，极大 uint64 系数与 int64 向量混算的一组输入在三种形式下都存在差异，原版也存在这一现象。此补丁保留既有算术行为。上述双精度计时用例不涉及这组整数。
+
+### 兼容性复核
+
+用同一提交 a998ae6 在两个额外的 Windows x64 环境运行点积测试、六个新增基准和逐字节对照。两组都使用 Numba 0.65.1、llvmlite 0.47.0、SciPy 1.17.1、pytest 9.1.0 和 pytest-codspeed 5.0.3，设置 `NUMBA_BOUNDSCHECK=1`。这两组是本地兼容性检查，未纳入表 5 的计时统计。
+
+| Python | NumPy | 点积测试与基准 | 新旧版本对照 |
+| --- | --- | --- | --- |
+| 3.13.14 | 2.4.6 | 548 通过，1 项既有预期失败 | 81 / 81 |
+| 3.11.15 | 1.26.4 | 548 通过，1 项既有预期失败 | 81 / 81 |
 
 ## 如何复核
 

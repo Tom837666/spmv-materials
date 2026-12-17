@@ -1,6 +1,6 @@
 # 复现与核验
 
-[返回概要](README.md) · [八页公开报告](report/SpMV-19.pdf) · [上游](https://github.com/hpcg-benchmark/hpcg) · [核心分支](https://github.com/Tom837666/hpcg/tree/course/spmv) · [HPCG #87](https://github.com/hpcg-benchmark/hpcg/pull/87) · [PyData/Sparse #1071](https://github.com/pydata/sparse/pull/1071)
+[返回概要](README.md) · [九页公开报告](report/SpMV-19.pdf) · [上游](https://github.com/hpcg-benchmark/hpcg) · [核心分支](https://github.com/Tom837666/hpcg/tree/course/spmv) · [HPCG #87](https://github.com/hpcg-benchmark/hpcg/pull/87) · [PyData/Sparse #1071](https://github.com/pydata/sparse/pull/1071)
 
 ## 1　获取两个项目仓库
 
@@ -56,7 +56,7 @@ SciPy 从原始 Matrix Market 文件重新构造 CSR，用同一个确定性向�
 | 表 2 与图 3 | [核算消融与线程扩展](tools/report_metrics.py) | [540 行明细](results/report-metrics.csv) |
 | 表 3 与图 4 | [跨行访存估计](tools/panel_count.py) | [吞吐与有效带宽](results/release/summary.csv) · [校准原始值](results/release/calibration.csv) |
 | 表 4 与图 5 | [扩展实验核验](tools/verify_extensions.py) | [超长行](results/extensions/split-integration) · [局部性](results/extensions/locality) |
-| 第 4.8 节 | [单向量补丁与复测步骤](upstream/pydata-sparse/README.md) | [PR 计时](upstream/pydata-sparse/initial) · [新环境复测](upstream/pydata-sparse/repeat) |
+| [第 8 页，第 4.8 节与表 5](report/SpMV-19.pdf#page=8) | [HPCG 故障注入](upstream/validation.log) · [单向量补丁与复测步骤](upstream/pydata-sparse/README.md) | [PR 计时](upstream/pydata-sparse/initial) · [新环境复测](upstream/pydata-sparse/repeat) |
 | 正确性和 AI 使用 | [项目日志](LOG.md) · [上游记录](upstream/SUBMISSION.md) | [复测说明](results/release/README.md) · [开发分支 PR](results/extensions/pull_requests.csv) |
 
 七轮归档仍可用 python tools/verify_submission.py 检查。它和旧演示工具固定使用历史版本，当前正式核验入口是 tools/verify_course.py。
