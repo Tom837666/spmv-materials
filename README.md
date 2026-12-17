@@ -1,6 +1,6 @@
 # 题目 19　SpMV / CSR
 
-[课程报告 PDF](report/SpMV-19.pdf) · [可编辑 Word](report/SpMV-19.docx) · [核心仓库 course/spmv](https://github.com/Tom837666/hpcg/tree/course/spmv) · [复现方法](HANDIN.md) · [实验日志](LOG.md) · [矩阵和许可](SOURCES.md)
+[课程报告 PDF · 12 页](report/SpMV-19.pdf) · [可编辑 Word](report/SpMV-19.docx) · [核心仓库 course/spmv](https://github.com/Tom837666/hpcg/tree/course/spmv) · [复现方法](HANDIN.md) · [实验日志](LOG.md) · [矩阵和许可](SOURCES.md)
 
 同一个稀疏矩阵反复乘以向量时，选择什么样的 CPU 内核更合适？本项目在 i5-12400 上比较 OpenMP 线程分区、行内 AVX2 与跨行复用，以相同输入和线程数下的等行标量方法为基线。报告按课程模板编写，公开版省略个人身份信息。
 
@@ -8,11 +8,11 @@
 
 | 想核对什么 | 简要结论 | 证据 |
 |---|---|---|
-| 优化能覆盖多少输入 | 六线程下 12 个输入中 8 个中位数超过 1，5 个九轮都更快。等权几何平均为 1.260×，去掉网格后为 1.102× | [12 个输入与 5 档线程](results/coverage) |
-| 门槛 1.15 和 16 怎么看 | 另用 69 个受控矩阵补测。失衡比 1.15 附近没有明显跳变，行长 15 也可能从 AVX2 获益 | [阈值两侧的测量](results/coverage/sweep) |
-| 只算一次值得扫描吗 | 六线程网格跳过全扫时，相对原策略为 1.726×，相对等行标量为 0.984×。是否值得扫描也取决于后续复用次数 | [计入建表的三批独立实验](results/reuse) |
+| 优化能覆盖多少输入 | 六线程下 12 个输入中 8 个中位数超过 1，5 个九轮都更快。等权几何平均为 1.260×，去掉网格后为 1.102× | [第 9 页，表 6 与图 6](report/SpMV-19.pdf#page=9) · [60 组对照及复测](results/coverage) |
+| 门槛 1.15 和 16 怎么看 | 另用 69 个受控矩阵补测。失衡比 1.15 附近没有明显跳变。六线程、行长 15 时，单独启用 AVX2 的中位加速比为 1.216× | [第 10 页，表 7 与图 7](report/SpMV-19.pdf#page=10) · [阈值两侧的测量](results/coverage/sweep) |
+| 已知调用次数时，何时值得扫描 | 网格只算一次时，免扫描相对原策略为 1.726×，相对等行标量为 0.984×。调用 50 次时，候选相对原策略在 40% 可复用组为 1.554×，在邮件图为 0.924× | [第 11 页，表 8 与图 8](report/SpMV-19.pdf#page=11) · [三批建表实验](results/reuse) |
 
-主报告保留九轮口径，最后一轮来自 [070318d](https://github.com/Tom837666/hpcg/commit/070318d253d137bb5b9bb5247ebf8e3c31aa50e8)。后续[环境检查与独立实验](https://github.com/Tom837666/hpcg/tree/2879ce72d3466de75c8d1d34843151e174e59175/course-spmv/studies/reuse)保留原内核，另行保存数据。[按页查报告、代码与原始记录](HANDIN.md)。
+第 4.9 节按原九轮统计，另列一次同机复测。第九轮和独立复测均使用 [070318d](https://github.com/Tom837666/hpcg/commit/070318d253d137bb5b9bb5247ebf8e3c31aa50e8)。第 4.10 和 4.11 节使用 [2879ce7](https://github.com/Tom837666/hpcg/tree/2879ce72d3466de75c8d1d34843151e174e59175/course-spmv)，保留主内核，独立计时。[第 12 页](report/SpMV-19.pdf#page=12) 汇总结论、局限、AI 使用和验证方法。可[按页查代码与原始记录](HANDIN.md)。
 
 ## 六线程的主要结果
 
@@ -71,4 +71,4 @@ python tools/verify_course.py
 
 ## 早期材料
 
-[早期报告](SpMV项目报告.pdf)、[幻灯片](SpMV答辩.pptx)、[演示 PDF](SpMV答辩放映版.pdf)、[七轮离线页面](index.html)、[计划](PLAN.md) 和 [演练资料](pr-lab) 记录开发过程。旧文档中的私有设置、现场演示和七轮结果反映当时状态。课程提交采用上方的九页报告和九轮汇总，不安排答辩。
+[早期报告](SpMV项目报告.pdf)、[幻灯片](SpMV答辩.pptx)、[演示 PDF](SpMV答辩放映版.pdf)、[七轮离线页面](index.html)、[计划](PLAN.md) 和 [演练资料](pr-lab) 记录开发过程。旧文档中的私有设置、现场演示和七轮结果反映当时状态。课程提交采用上方的 [12 页报告](report/SpMV-19.pdf)，包含九轮主实验及独立补测，不安排答辩。
