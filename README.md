@@ -42,7 +42,16 @@ python tools/verify_course.py
 2. 核心仓库是 [Tom837666/hpcg 的 course/spmv 分支](https://github.com/Tom837666/hpcg/tree/course/spmv)。代码在 [course-spmv](https://github.com/Tom837666/hpcg/tree/course/spmv/course-spmv) 中。分支包含开发仓库的全部合并节点与离线复现历史。仓库默认的 master 保留上游原版。
 3. 本资料仓库保存匿名报告、原始数据、来源、版本和实验日志。开发期 [spmv-core](https://github.com/Tom837666/spmv-core) 另行保留 [6 条内部合并记录](https://github.com/Tom837666/spmv-core/pulls?q=is%3Apr+is%3Amerged)，可沿课程分支的第二个父提交追溯。
 
-[向 HPCG 提交的 #87](https://github.com/hpcg-benchmark/hpcg/pull/87) 包含单进程参考内核的测试和 Makefile。截至 2026-12-17 核验时，上游尚未合并。[本地演练](pr-lab/README.md)、内部 PR 和上游 PR 分开记录。AI 使用及实际分工见报告第六节和 [LOG.md](LOG.md)。
+## 上游贡献
+
+截至 2026-12-17，两份公开 PR 的内容与状态如下。链接指向各项目的上游审阅页面。
+
+| 上游 | 内容与证据 | 状态 |
+| --- | --- | --- |
+| [HPCG #87](https://github.com/hpcg-benchmark/hpcg/pull/87) | 课程 fork 来源。单进程 SpMV 参考内核的串行与 OpenMP 回归测试、构建规则和[复测记录](upstream/SUBMISSION.md) | 已提交，尚未合并 |
+| [PyData/Sparse #1071](https://github.com/pydata/sparse/pull/1071) | 扩展贡献。CSR 单向量优化、回归测试和基准。沿用课程的两张真实矩阵，[核对两批共 768 对计时](upstream/pydata-sparse/README.md) | 已提交，尚未合并 |
+
+[本地演练](pr-lab/README.md)、六次内部合并和上游 PR 分开记录。AI 使用及实际分工见报告第六节和 [LOG.md](LOG.md)。
 
 ## 早期材料
 

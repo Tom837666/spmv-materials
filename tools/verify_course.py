@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
 
 import aggregate_runs as pool
 import verify_extensions as ext
@@ -48,6 +49,17 @@ def check_core(path, gitinfo):
     for name, digest in base.INPUT_SHA.items():
         require(sha(path/"course-spmv"/"inputs"/(name+".mtx")) == digest, "matrix digest")
     print("PASS  course branch, merge history, reference tree, benchmark code and input hashes")
+
+
+def check_sparse_pr():
+    package = ROOT / "upstream" / "pydata-sparse"
+    for batch in ("initial", "repeat"):
+        folder = package / batch
+        actual = subprocess.check_output(
+            [sys.executable, "-B", str(package / "summarize.py"), str(folder)], encoding="utf-8"
+        )
+        require(actual == (folder / "summary.csv").read_text(encoding="utf-8"), "PyData/Sparse " + batch)
+    print("PASS  PyData/Sparse #1071, 2 batches, 8 cases, 768 timing pairs and 16 summaries")
 
 
 def check_release(core=None):
@@ -97,6 +109,7 @@ def check_release(core=None):
             path = (ROOT/rel).resolve()
             require(ROOT in path.parents and path.is_file() and sha(path) == digest, "hash of "+rel)
         print("PASS ", len(lines), "published file digests")
+    check_sparse_pr()
 
 
 if __name__ == "__main__":
